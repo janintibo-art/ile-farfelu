@@ -310,3 +310,10 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
 - **Les trois différences** : dans le reflet, signaler ce qui n'est pas comme sur la vraie rive (attention aux pièges).
 - Tout réussir : +20 coquillages bonus, et « Le Lac Miroir » devient une petite histoire du Grand Registre.
 - Nouveau fichier : lac.gd. Modifiés : characters.gd, village.gd, village_brain.gd, registre.gd, journal.gd, sfx/ambience/music/visuals.gd.
+
+## v40 — L'auberge des retrouvailles
+- Les gens qu'on a aidés viennent s'installer à l'auberge du Dernier Verre, chapitre après chapitre : Odile et Gaspard (ch. 2), Hortense et Léo (ch. 3), Petit Tam et Dame Carillon (ch. 4), Gaspard Minuit (ch. 5), Jules le majordome (ch. 6), Anatole (Lac Miroir).
+- Leurs répliques tiennent compte de tes choix (le souvenir d'Hortense, la fin du Registre pour Jules).
+- « Écouter les conversations de l'auberge » : de petits dialogues entre invités.
+- « Lever son verre avec tout le monde » (à partir de 5 invités) : tout le monde trinque, +15 coquillages la première fois.
+- Nouveau fichier : auberge.gd. Modifiés : village.gd, journal.gd.

@@ -43,6 +43,7 @@ const LAC := preload("res://scripts/lac.gd")
 const AR := preload("res://scripts/archive.gd")
 const VF := preload("res://scripts/friends.gd")
 const VQ := preload("res://scripts/quetes.gd")
+const VAU := preload("res://scripts/auberge.gd")
 
 const INK := Color(0.13, 0.08, 0.17)
 const H := Island.VILLAGE_H
@@ -68,6 +69,7 @@ var zone := ""
 var x
 var fr
 var q
+var au
 var clock
 var maquette
 var phare
@@ -121,6 +123,9 @@ func build(p_world: Node3D, p_player) -> void:
 	q = VQ.new()
 	q.v = self
 	q.build()
+	au = VAU.new()
+	au.v = self
+	au.build()
 	clock = Clock.new()
 	clock.setup(self, nodes["mairie"])
 	maquette = Maquette.new()
@@ -621,6 +626,7 @@ func _physics_process(delta: float) -> void:
 	bel.update()
 	hau.update()
 	fr.update(delta)
+	au.update(delta)
 	clock.update()
 	var cam: Vector3 = player.camera.global_position
 	for sp in speakers:
