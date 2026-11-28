@@ -300,3 +300,13 @@ Demander à Éléonore « Allons au château. Basile nous attend. » (après le 
 - **Pico veut une maison** (terrain à côté de la boutique) : ajouter un souvenir par chapitre terminé (porte du phare, planche du pont, bulle, clochette, aiguille). La maison se construit sous tes yeux.
 - Ces trois quêtes comptent comme petites histoires dans le Grand Registre (18 histoires au choix).
 - Modifiés : quetes.gd, registre.gd, journal.gd, characters.gd.
+
+## v39 — Le Lac Miroir
+Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons voir le Lac Miroir. »
+- Le lac est si calme qu'on marche dessus. Son reflet montre une rive un peu différente : une maison et une tour qui n'existent que dans l'eau, et pas de reflet pour Anatole le pêcheur.
+- La **pierre aux ricochets** fait entrer dans le reflet (et en ressortir). Dans le reflet, c'est la vraie rive qu'on voit dans l'eau.
+- **Le reflet parti** : le reflet d'Anatole vit dans la maison du reflet. Il revient si Anatole se regarde et se trouve beau.
+- **La tour sous l'eau** : allumer la lanterne de la tour du reflet ; un coffre tombe près de la souche, sur la vraie rive.
+- **Les trois différences** : dans le reflet, signaler ce qui n'est pas comme sur la vraie rive (attention aux pièges).
+- Tout réussir : +20 coquillages bonus, et « Le Lac Miroir » devient une petite histoire du Grand Registre.
+- Nouveau fichier : lac.gd. Modifiés : characters.gd, village.gd, village_brain.gd, registre.gd, journal.gd, sfx/ambience/music/visuals.gd.

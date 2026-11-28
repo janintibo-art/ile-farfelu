@@ -153,6 +153,12 @@ static func lines(tab: String) -> Array:
 			var qs := [
 				["phare_done", "Le Phare de l'Envers : terminé. Page 1 obtenue."],
 				["door_open", "La porte sans maison : ouverte (sur rien)."],
+				["lac_intro", "Le Lac Miroir : l'eau montre une maison et une tour qui n'existent pas."],
+				["lac_refl_msg", "Lac Miroir : le reflet d'Anatole veut qu'il se regarde et se trouve beau."],
+				["lac_reflet", "Lac Miroir : Anatole a retrouvé son reflet."],
+				["lac_tour_ok", "Lac Miroir : la lanterne de la tour du reflet brille."],
+				["lac_diff", "Lac Miroir : les trois différences sont trouvées."],
+				["lac_ok", "LE LAC MIROIR : tous ses secrets !"],
 				["lettre_found", "Une lettre de 40 ans au fond de la boîte : pour Brigitte."],
 				["lettre_ok", "La lettre jamais envoyée : remise. Brigitte et le Capitaine se retrouvent."],
 				["jardin_clue", "Le jardin abandonné : la terre est mouillée, traces carrées."],

@@ -682,3 +682,16 @@ const PASMAINTENANT := {
 	"accent": Color(0.9, 0.4, 0.3),
 	"lines": [],
 }
+
+const ANATOLE := {
+	"name": "Anatole",
+	"skin": Color(0.9, 0.72, 0.58),
+	"hair": Color(0.35, 0.25, 0.18),
+	"hair_style": "messy",
+	"eye": Color(0.25, 0.35, 0.3),
+	"shirt": Color(0.95, 0.75, 0.3),
+	"pants": Color(0.3, 0.4, 0.55),
+	"shoes": Color(0.3, 0.25, 0.2),
+	"accent": Color(0.3, 0.6, 0.85),
+	"lines": [],
+}

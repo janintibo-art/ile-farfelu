@@ -39,6 +39,7 @@ const VH := preload("res://scripts/village_h.gd")
 const OB := preload("res://scripts/observatory.gd")
 const CHA := preload("res://scripts/chateau.gd")
 const REG := preload("res://scripts/registre.gd")
+const LAC := preload("res://scripts/lac.gd")
 const AR := preload("res://scripts/archive.gd")
 const VF := preload("res://scripts/friends.gd")
 const VQ := preload("res://scripts/quetes.gd")
@@ -79,6 +80,7 @@ var hau
 var obs
 var cha
 var reg
+var lac
 var cat
 var ar
 var _nina_wp := 0
@@ -154,6 +156,10 @@ func build(p_world: Node3D, p_player) -> void:
 	reg.name = "Registre"
 	add_child(reg)
 	reg.setup(self, player)
+	lac = LAC.new()
+	lac.name = "LacMiroir"
+	add_child(lac)
+	lac.setup(self, player)
 	_make_speakers()
 	y = VY.new()
 	y.v = self
@@ -802,6 +808,8 @@ func _apply(sp: Dictionary, r: Dictionary) -> void:
 		cha.event(ev, node)
 	if ev.begins_with("r_"):
 		reg.event(ev, node)
+	if ev == "l_go":
+		lac.event(ev, node)
 	match ev:
 		"malo_glass":
 			_drop_glass(node)

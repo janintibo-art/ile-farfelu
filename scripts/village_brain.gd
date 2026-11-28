@@ -583,6 +583,8 @@ func _x_options(who: String) -> Array:
 				out.append(["mgo", "Allons au château. Basile nous attend."])
 			if s().get("ch6_done", false):
 				out.append(["rgo", "Entrons dans le Grand Registre."])
+			if s().get("ch1_done", false):
+				out.append(["lgo", "Allons voir le Lac Miroir."])
 			if not s().get("eleonore_story", false):
 				out.append(["story", "Qui êtes-vous, vraiment ?"])
 			else:
@@ -661,6 +663,8 @@ func _x_respond(who: String, intent: String) -> Dictionary:
 			return {"text": "Les Hautes-Miettes. Un village où personne n'a jamais été en retard, et où le temps a décidé de le faire à leur place. Prends ta montre. Elle mentira, mais poliment.", "flag": {"v5_started": true}, "event": "h_go"}
 		"eleonore:mgo":
 			return {"text": "Le Château des Versions Officielles. Basile a dit « venez comme vous êtes ». Venons comme nous sommes, mais avec des questions.", "flag": {"v6_started": true}, "event": "m_go"}
+		"eleonore:lgo":
+			return {"text": "Le Lac Miroir. Le seul endroit de l'île où l'eau dit la vérité... mais pas forcément la même. Je vous y emmène. Moi, je préfère ne pas trop m'y regarder.", "event": "l_go"}
 		"eleonore:rgo":
 			if s().get("ch7_done", false):
 				return {"text": "On y retourne ? Chaque fin est une façon de refermer le livre. Il y en a trois. Je ne dis pas laquelle est la bonne.", "event": "r_go"}
