@@ -293,3 +293,10 @@ Demander à Éléonore « Allons au château. Basile nous attend. » (après le 
 - Ces deux quêtes comptent comme petites histoires dans le Grand Registre (on garde 7 histoires parmi 15).
 - **Épilogue** : après une fin, Basile (et Lina pour « Continuer l'histoire ») reviennent sur la place du village, avec des répliques différentes selon la fin.
 - Nouveau fichier : quetes.gd. Modifiés : village.gd, registre.gd, journal.gd.
+
+## v38 — Trois nouvelles petites histoires
+- **Monsieur Pasmaintenant** (sur son banc, au sud-ouest du village) : il remet quelque chose à demain depuis trente ans. Lui demander deux fois, secouer le pommier, lui donner la pomme MAINTENANT.
+- **Le trésor de personne** (coffre sur la plage est) : l'ouvrir donne une grosse tête... Le jeter dans le puits à vœux pour le partager.
+- **Pico veut une maison** (terrain à côté de la boutique) : ajouter un souvenir par chapitre terminé (porte du phare, planche du pont, bulle, clochette, aiguille). La maison se construit sous tes yeux.
+- Ces trois quêtes comptent comme petites histoires dans le Grand Registre (18 histoires au choix).
+- Modifiés : quetes.gd, registre.gd, journal.gd, characters.gd.

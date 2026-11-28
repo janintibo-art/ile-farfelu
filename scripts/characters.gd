@@ -669,3 +669,16 @@ const FEE := {
 	"accent": Color(1.0, 0.95, 0.5),
 	"lines": [],
 }
+
+const PASMAINTENANT := {
+	"name": "Monsieur Pasmaintenant",
+	"skin": Color(0.95, 0.8, 0.68),
+	"hair": Color(0.85, 0.85, 0.88),
+	"hair_style": "mayor",
+	"eye": Color(0.3, 0.25, 0.2),
+	"shirt": Color(0.55, 0.65, 0.4),
+	"pants": Color(0.4, 0.35, 0.3),
+	"shoes": Color(0.3, 0.2, 0.15),
+	"accent": Color(0.9, 0.4, 0.3),
+	"lines": [],
+}
