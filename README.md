@@ -317,3 +317,12 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
 - « Écouter les conversations de l'auberge » : de petits dialogues entre invités.
 - « Lever son verre avec tout le monde » (à partir de 5 invités) : tout le monde trinque, +15 coquillages la première fois.
 - Nouveau fichier : auberge.gd. Modifiés : village.gd, journal.gd.
+
+## v41 — Cinq petites histoires de plus
+- **La maison numéro 8½** (entre le 8 et le 9, au sud-est près du village) : elle n'apparaît qu'à la demie, à l'heure réelle (de :30 à :44). Madame Demi y habite.
+- **L'horloge allergique au matin** (à l'ouest) : elle éternue dès qu'on la met à 8 h. Le soleil du matin lui tape dans l'œil : la tourner vers l'ouest.
+- **Le concours du meilleur banc** (Monsieur Fessier, au nord) : tester les bancs de l'île et choisir celui sur lequel on oublie qu'on est assis.
+- **Les voisins d'en face** (à l'est) : vingt ans de pancartes aux fenêtres. Leur parler à tous les deux, puis installer une table au milieu.
+- **La chanson sans dernière note** (Mélodie, plage sud-ouest) : écouter la chanson et trouver la note qui la ramène « à la maison ».
+- Toutes comptent comme petites histoires dans le Grand Registre.
+- Nouveau fichier : quetes2.gd. Modifiés : characters.gd, village.gd, registre.gd, journal.gd.

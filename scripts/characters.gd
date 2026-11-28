@@ -695,3 +695,68 @@ const ANATOLE := {
 	"accent": Color(0.3, 0.6, 0.85),
 	"lines": [],
 }
+
+const DEMI := {
+	"name": "Madame Demi",
+	"skin": Color(0.98, 0.86, 0.76),
+	"hair": Color(0.6, 0.45, 0.75),
+	"hair_style": "buns",
+	"eye": Color(0.35, 0.3, 0.5),
+	"shirt": Color(0.7, 0.85, 0.95),
+	"pants": Color(0.95, 0.95, 0.98),
+	"shoes": Color(0.5, 0.4, 0.6),
+	"accent": Color(1.0, 0.8, 0.4),
+	"lines": [],
+}
+
+const FESSIER := {
+	"name": "Monsieur Fessier",
+	"skin": Color(0.93, 0.78, 0.66),
+	"hair": Color(0.92, 0.92, 0.92),
+	"hair_style": "mayor",
+	"eye": Color(0.3, 0.3, 0.3),
+	"shirt": Color(0.45, 0.3, 0.55),
+	"pants": Color(0.3, 0.3, 0.35),
+	"shoes": Color(0.15, 0.12, 0.1),
+	"accent": Color(0.9, 0.75, 0.3),
+	"lines": [],
+}
+
+const GAUCHE := {
+	"name": "Monsieur Gauche",
+	"skin": Color(0.88, 0.7, 0.55),
+	"hair": Color(0.2, 0.2, 0.25),
+	"hair_style": "spiky",
+	"eye": Color(0.2, 0.3, 0.4),
+	"shirt": Color(0.85, 0.35, 0.3),
+	"pants": Color(0.3, 0.3, 0.45),
+	"shoes": Color(0.2, 0.15, 0.1),
+	"accent": Color(0.95, 0.9, 0.4),
+	"lines": [],
+}
+
+const DROITE := {
+	"name": "Madame Droite",
+	"skin": Color(0.96, 0.82, 0.7),
+	"hair": Color(0.85, 0.55, 0.25),
+	"hair_style": "ponytail",
+	"eye": Color(0.3, 0.45, 0.3),
+	"shirt": Color(0.35, 0.6, 0.85),
+	"pants": Color(0.35, 0.3, 0.4),
+	"shoes": Color(0.3, 0.2, 0.25),
+	"accent": Color(0.95, 0.5, 0.6),
+	"lines": [],
+}
+
+const MELODIE := {
+	"name": "Mélodie",
+	"skin": Color(0.8, 0.62, 0.48),
+	"hair": Color(0.15, 0.12, 0.18),
+	"hair_style": "ponytail",
+	"eye": Color(0.4, 0.25, 0.2),
+	"shirt": Color(0.95, 0.85, 0.35),
+	"pants": Color(0.5, 0.3, 0.55),
+	"shoes": Color(0.4, 0.25, 0.3),
+	"accent": Color(0.6, 0.85, 1.0),
+	"lines": [],
+}

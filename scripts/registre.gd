@@ -53,6 +53,11 @@ const STORIES := [
 	["tresor_ok", "Le trésor de personne", "Il portait malheur tant que personne ne le partageait.", true],
 	["maison_pico", "La maison de Pico", "Une page qui a enfin une adresse.", true],
 	["lac_ok", "Le Lac Miroir", "Un reflet qui revient quand on se trouve beau.", true],
+	["h85_ok", "La maison numéro 8½", "Une maison qui n'existe qu'à la demie.", true],
+	["clock_ok", "L'horloge allergique au matin", "Elle n'aimait pas le soleil dans les yeux.", true],
+	["banc_ok", "Le meilleur banc", "Celui sur lequel on oublie qu'on est assis.", true],
+	["voisins_ok", "Les voisins d'en face", "Vingt ans de pancartes, une table suffisait.", true],
+	["chanson_ok", "La chanson sans dernière note", "La dernière note était la première.", true],
 ]
 
 var v
@@ -386,7 +391,7 @@ func _r2(r: Node3D) -> void:
 		var col := i % 3
 		var row := i / 3
 		var x := -4.3 + col * 4.3
-		var y := 4.6 - row * 0.48
+		var y := 4.7 - row * 0.42
 		var ii := i
 		var bt := _hot(1, Vector3(x, y, -4.3), "☐ " + STORIES[i][1], func(): _toggle(ii), func(): return _story_ok(ii), 3.2, 8.5)
 		_story_btns.append(bt)
