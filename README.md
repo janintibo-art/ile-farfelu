@@ -348,3 +348,10 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
 - **La Dernière Page** : si tu as gardé au moins trois petites histoires, les habitants que tu as aidés apparaissent derrière toi et viennent témoigner devant Basile (jusqu'à quatre : Brigitte, Édouard, Pasmaintenant, Anatole, Madame Demi, Monsieur Fessier, Gauche, Mélodie, Gustave, Madame Serrure, le Marchand de Rien, Gérard).
 - **Continuer l'histoire** : tous les habitants des chapitres rejoignent la foule et applaudissent quand Basile donne le Registre.
 - Modifiés : registre.gd.
+
+## v45 — Les routes qui changent
+Après la fin du Grand Registre, l'île elle-même change de chemins :
+- **Continuer l'histoire** : le *Chemin des Histoires* (des pavés qui brillent) monte de Port-Biscornu jusqu'au *Belvédère des habitants*, au sommet de la colline, avec un livre d'or. Et un *Pont des habitants*, multicolore et un peu tordu, enjambe le ruisseau à l'ouest.
+- **Libérer** : un sentier de fleurs sauvages monte vers la colline, où Lina a laissé son dernier dessin sur un chevalet.
+- **Conserver** : le chemin ne verra jamais le jour. Une vitre le barre : « Chemin non prévu par la version officielle ».
+- Modifiés : monde.gd.

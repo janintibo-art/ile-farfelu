@@ -43,6 +43,17 @@ const NEWS := [
 	["auberge_fete", "TOUT LE MONDE À L'AUBERGE ! Malo manque de verres, pas d'amis."],
 	["ch7_done", "LE GRAND REGISTRE A ÉTÉ OUVERT. La suite au prochain numéro. Ou pas. Ça dépend de vous."],
 ]
+const ROUTE := [Vector2(4.0, -36.0), Vector2(-1.0, -27.0), Vector2(-10.0, -18.0), Vector2(-16.0, -10.0), Vector2(-22.0, -3.0), Vector2(-26.0, 4.0)]
+const NEW_BRIDGE_X := -16.0
+const SIGNATURES := [
+	"« Merci pour le pont. On le traverse dans les deux sens. » — Odile et Gaspard",
+	"« Je suis venue à la demie. La vue était là aussi. » — Madame Demi",
+	"« Un banc ici ? Non. Mais la vue fait oublier qu'on est debout. » — M. Fessier",
+	"« BOUM. » — Petit Tam",
+	"« J'ai dessiné le belvédère de profil. » — Lina",
+	"« Arrivé à l'heure. Personne d'autre. » — Gaspard Minuit",
+	"« Signé demain. » — M. Pasmaintenant",
+]
 const PUBLIC_LINES := [
 	"« Aujourd'hui, la mer était à l'heure. » — un habitant",
 	"« J'ai perdu mon parapluie. Il pleuvait vers le haut. » — anonyme",
@@ -186,6 +197,7 @@ func _build_ending(kind: String) -> void:
 	v.add_child(n)
 	_end_node = n
 	var fp := _p(SQ)
+	_routes(n, kind)
 	match kind:
 		"conserver":
 			# cloche de verre sur la fontaine
@@ -302,3 +314,135 @@ func update(delta: float) -> void:
 		bird.global_position = Vector3(SQ.x + cos(a) * r, H + 4.2 + sin(_t * 1.3 + k) * 0.5 + (k % 2) * 0.8, SQ.y + sin(a) * r)
 		bird.rotation.y = -a
 		bird.rotation.z = sin(_t * 9.0 + k) * 0.5
+
+
+
+# --- Les routes qui changent (v45) ------------------------------------------------------------------
+
+func _route_points(step: float) -> Array:
+	var out := []
+	for i in ROUTE.size() - 1:
+		var a: Vector2 = ROUTE[i]
+		var b: Vector2 = ROUTE[i + 1]
+		var n := int(a.distance_to(b) / step)
+		for k in n:
+			out.append(a.lerp(b, float(k) / n))
+	out.append(ROUTE.back())
+	return out
+
+
+func _gy(p: Vector2) -> float:
+	return Island.height(p.x, p.y)
+
+
+func _routes(n: Node3D, kind: String) -> void:
+	var top: Vector2 = ROUTE.back()
+	var tp := Vector3(top.x, _gy(top), top.y)
+	match kind:
+		"continuer":
+			# le Chemin des Histoires : des pavés qui brillent jusqu'au belvédère
+			var b := Builder.new()
+			var pts := _route_points(1.6)
+			for i in pts.size():
+				var q: Vector2 = pts[i]
+				b.cylinder(0.42, 0.45, 0.08, Vector3(q.x, _gy(q) + 0.04, q.y), Color(1.0, 0.92, 0.65) if i % 2 == 0 else Color(0.95, 0.85, 0.75), Basis(), 8)
+			b.build(n, Toon.unlit(Color(1.0, 0.93, 0.7)), "CheminDesHistoires")
+			# le belvédère
+			var g := Builder.new()
+			for k in 6:
+				var a := k * TAU / 6.0
+				g.cylinder(0.08, 0.08, 2.6, tp + Vector3(cos(a) * 2.2, 1.3, sin(a) * 2.2), VB.DARK_WOOD, Basis(), 6)
+			g.cylinder(0.05, 2.7, 1.2, tp + Vector3(0, 3.1, 0), Color(0.95, 0.5, 0.4), Basis(), 6)
+			g.cylinder(2.4, 2.4, 0.15, tp + Vector3(0, 0.08, 0), Color(0.85, 0.75, 0.6), Basis(), 12)
+			g.box(Vector3(1.4, 0.08, 0.45), tp + Vector3(0, 0.45, -1.2), VB.WOOD, true)
+			g.box(Vector3(0.5, 1.0, 0.35), tp + Vector3(1.2, 0.5, 0.6), VB.DARK_WOOD, true)
+			g.box(Vector3(0.6, 0.08, 0.45), tp + Vector3(1.2, 1.05, 0.6), Color(0.95, 0.9, 0.75), false)
+			g.build(n, Toon.vertex_color(0.01), "Belvedere")
+			VB.label(n, "BELVÉDÈRE DES HABITANTS\n(construit par tout le monde)", tp + Vector3(0, 2.6, -2.3), 0.004, Color(0.3, 0.2, 0.15), 40, PI)
+			var lv := Node3D.new()
+			n.add_child(lv)
+			lv.global_position = tp + Vector3(1.2, 0, 0.6)
+			var k2 := [0]
+			v.x.hotspot(lv, Vector3(0, 1.5, 0.4), "Lire le livre d'or", func():
+				Fx.text(v.world, lv.global_position + Vector3(0, 2.0, 0), SIGNATURES[k2[0] % SIGNATURES.size()], Color(1.0, 0.95, 0.8), 0.7, 5.0)
+				k2[0] += 1
+				if not _s("belvedere_seen"):
+					Save.story["belvedere_seen"] = true
+					Save.shells += 5
+					Save.save_game()
+					_later(1.0, func(): v._pico("Un chemin qui n'existait pas. Construit par des gens qui n'avaient jamais rien construit ensemble. Il penche un peu. C'est sa signature.")), func(): return true, 2.4, 3.0)
+			# le Pont des habitants, au-dessus du ruisseau
+			var cz := Island.creek_z(NEW_BRIDGE_X)
+			var za := cz - 4.0
+			var zb := cz + 4.0
+			var ya := _gy(Vector2(NEW_BRIDGE_X, za))
+			var yb := _gy(Vector2(NEW_BRIDGE_X, zb))
+			var pb := Builder.new()
+			var cols := [Color(0.95, 0.4, 0.4), Color(0.4, 0.7, 0.95), Color(0.98, 0.8, 0.3), Color(0.5, 0.8, 0.45), Color(0.8, 0.55, 0.9)]
+			var steps := 16
+			for i in steps:
+				var u := (i + 0.5) / steps
+				var z := lerpf(za, zb, u)
+				var y := lerpf(ya, yb, u) + sin(u * PI) * 0.6
+				pb.box(Vector3(1.8, 0.1, 0.46), Vector3(NEW_BRIDGE_X + randf_range(-0.05, 0.05), y, z), cols[i % cols.size()], false, Basis(Vector3.UP, randf_range(-0.06, 0.06)))
+			for sx in [-0.95, 0.95]:
+				for i in 5:
+					var u := i / 4.0
+					pb.box(Vector3(0.08, 0.8, 0.08), Vector3(NEW_BRIDGE_X + sx, lerpf(ya, yb, u) + sin(u * PI) * 0.6 + 0.4, lerpf(za, zb, u)), VB.DARK_WOOD, false)
+			# collisions : deux rampes
+			var mid := Vector3(NEW_BRIDGE_X, (ya + yb) * 0.5 + 0.6, cz)
+			var pa3 := Vector3(NEW_BRIDGE_X, ya, za)
+			var pb3 := Vector3(NEW_BRIDGE_X, yb, zb)
+			for seg in [[pa3, mid], [mid, pb3]]:
+				var s0: Vector3 = seg[0]
+				var s1: Vector3 = seg[1]
+				var d := s1 - s0
+				var bas := Basis(Vector3.RIGHT, -atan2(d.y, d.z))
+				pb.box(Vector3(1.8, 0.1, Vector2(d.z, d.y).length() + 0.2), (s0 + s1) * 0.5, VB.WOOD, true, bas)
+			pb.build(n, Toon.vertex_color(0.01), "PontDesHabitants")
+			VB.label(n, "PONT DES HABITANTS\n« Construit mal, mais ensemble »", Vector3(NEW_BRIDGE_X + 1.3, ya + 1.4, za - 0.3), 0.004, Color(0.25, 0.18, 0.12), 40)
+		"liberer":
+			# un sentier de fleurs sauvages, et le dessin de Lina en haut de la colline
+			var b := Builder.new()
+			var cols := [Color(1.0, 0.45, 0.55), Color(1.0, 0.85, 0.3), Color(0.6, 0.5, 1.0), Color(1.0, 1.0, 1.0)]
+			var pts := _route_points(0.9)
+			for i in pts.size():
+				var q: Vector2 = pts[i] + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6))
+				var y := _gy(q)
+				b.cylinder(0.02, 0.02, 0.35, Vector3(q.x, y + 0.17, q.y), Color(0.3, 0.6, 0.3), Basis(), 4)
+				b.sphere(0.1, Vector3(q.x, y + 0.38, q.y), cols[i % cols.size()], Vector3.ONE, Basis(), 6)
+			# le chevalet
+			b.box(Vector3(0.06, 1.6, 0.06), tp + Vector3(-0.4, 0.8, 0.0), VB.DARK_WOOD, false, Basis(Vector3.BACK, 0.12))
+			b.box(Vector3(0.06, 1.6, 0.06), tp + Vector3(0.4, 0.8, 0.0), VB.DARK_WOOD, false, Basis(Vector3.BACK, -0.12))
+			b.box(Vector3(1.1, 0.8, 0.04), tp + Vector3(0, 1.3, -0.05), Color(1.0, 0.99, 0.95), false)
+			# le phare du dessin, qui regarde « ailleurs »
+			b.box(Vector3(0.14, 0.45, 0.02), tp + Vector3(0.2, 1.22, -0.08), Color(0.95, 0.35, 0.35), false)
+			b.box(Vector3(0.2, 0.06, 0.02), tp + Vector3(0.2, 1.48, -0.08), Color(0.3, 0.3, 0.35), false)
+			b.box(Vector3(0.5, 0.05, 0.02), tp + Vector3(-0.15, 1.56, -0.08), Color(1.0, 0.9, 0.4), false, Basis(Vector3.BACK, -0.5))
+			b.build(n, Toon.vertex_color(0.01), "SentierFleuri")
+			VB.label(n, "« Le phare regarde ailleurs. Je vais voir où. » — Lina", tp + Vector3(0, 0.75, -0.1), 0.0032, Color(0.3, 0.25, 0.3), 40, PI)
+		"conserver":
+			# le chemin du belvédère n'apparaîtra jamais : une vitre le barre
+			var base: Vector2 = ROUTE[3]
+			var bp := Vector3(base.x, _gy(base), base.y)
+			var glass := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(5.0, 2.4, 0.08)
+			glass.mesh = bm
+			var mat := StandardMaterial3D.new()
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(0.8, 0.9, 1.0, 0.25)
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			glass.material_override = mat
+			n.add_child(glass)
+			glass.global_position = bp + Vector3(0, 1.2, 0)
+			var d: Vector2 = ROUTE[4] - ROUTE[2]
+			glass.rotation.y = atan2(d.x, d.y) + PI * 0.5
+			var body := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(5.0, 2.4, 0.3)
+			cs.shape = bs
+			body.add_child(cs)
+			glass.add_child(body)
+			VB.label(n, "CHEMIN NON PRÉVU PAR LA VERSION OFFICIELLE.\nMerci de rester sur les chemins définitifs.", bp + Vector3(0, 2.6, 0), 0.0035, Color(0.85, 0.9, 1.0), 40)
