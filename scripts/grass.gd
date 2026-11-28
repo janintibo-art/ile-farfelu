@@ -5,7 +5,7 @@ extends RefCounted
 const Island := preload("res://scripts/island.gd")
 const GRASS_SHADER := preload("res://shaders/grass.gdshader")
 
-const COUNT := 11000
+const COUNT := 12000
 
 
 static func _tuft() -> ArrayMesh:
@@ -41,7 +41,7 @@ static func build(world: Node3D, avoid: Array) -> void:
 		var x := rng.randf_range(-55.0, 55.0)
 		var z := rng.randf_range(-78.0, 55.0)
 		var h := Island.height_fast(x, z)
-		if h < 1.25 or h > 6.5:
+		if h < 1.25 or h > 10.5 or Island.rockiness(x, z, h) > 0.3:
 			continue
 		var p := Vector2(x, z)
 		var skip := false

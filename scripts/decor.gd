@@ -105,7 +105,10 @@ static func build(world: Node3D, player: Node3D) -> Array:
 			continue
 		var sc := Vector3(rng.randf_range(0.6, 1.8), rng.randf_range(0.4, 1.1), rng.randf_range(0.6, 1.8))
 		var grey := Color(0.66, 0.62, 0.6).darkened(rng.randf_range(0.0, 0.2))
-		b.sphere(1.0, Vector3(x, h, z), grey, sc, Basis(Vector3.UP, rng.randf() * TAU), 7)
+		var rot := rng.randf() * TAU
+		if _on_lane(x, z, 2.0):
+			continue
+		b.sphere(1.0, Vector3(x, h, z), grey, sc, Basis(Vector3.UP, rot), 7)
 		if sc.x > 1.0:
 			var rcs := CollisionShape3D.new()
 			var sph := SphereShape3D.new()
@@ -128,6 +131,8 @@ static func build(world: Node3D, player: Node3D) -> Array:
 		if absf(x) < 2.0 and z > Island.HOUSE_POS.y and z < Island.SPAWN.y + 1.0:
 			continue
 		flowers += 1
+		if _on_lane(x, z, 1.0):
+			continue
 		if flowers % 6 == 0:
 			for j in 3:
 				b.sphere(0.45, Vector3(x + j * 0.35 - 0.35, h + 0.25, z + (j % 2) * 0.3), Color(0.3, 0.68, 0.3).lightened(j * 0.06), Vector3(1, 0.8, 1), Basis(), 8)
@@ -136,6 +141,7 @@ static func build(world: Node3D, player: Node3D) -> Array:
 			b.sphere(0.07, Vector3(x, h + 0.32, z), petals[flowers % petals.size()], Vector3(1, 0.6, 1), Basis(), 8)
 			b.sphere(0.03, Vector3(x, h + 0.35, z), Color(1.0, 0.85, 0.2), Vector3.ONE, Basis(), 6)
 
+	_hill(world, solid)
 	_welcome_sign(b, world)
 	b.build(world, Toon.vertex_color(), "Decor")
 	for pb in pbs:
@@ -145,6 +151,68 @@ static func build(world: Node3D, player: Node3D) -> Array:
 	_clouds(world, rng)
 	_duck(world, player)
 	return palms
+
+
+## v47 : rien ne pousse sur la piste de bowling (sans changer le tirage au sort du reste)
+static func _on_lane(x: float, z: float, m: float) -> bool:
+	return x > 5.6 - m and x < 13.4 + m and absf(z - 15.5) < 0.9 + m
+
+
+## v47 : la colline n'est plus un gros dôme de terre : des rochers sur les affleurements,
+## des fleurs et des buissons dans l'herbe (sans gêner le chemin ni le belvédère).
+static func _hill(world: Node3D, solid: StaticBody3D) -> void:
+	var b := Builder.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4747
+	var route := [Vector2(4.0, -36.0), Vector2(-1.0, -27.0), Vector2(-10.0, -18.0), Vector2(-16.0, -10.0), Vector2(-22.0, -3.0), Vector2(-26.0, 4.0)]
+	var free := func(p2: Vector2) -> bool:
+		if p2.distance_to(Island.HILL) < 4.5 or p2.distance_to(Vector2(-26.0, -6.0)) < 2.0:
+			return false
+		for k in route.size() - 1:
+			if Island._seg_dist(p2, route[k], route[k + 1]) < 1.8:
+				return false
+		return not Island.is_path(p2.x, p2.y)
+	var rocks := 0
+	var tries := 0
+	while rocks < 14 and tries < 600:
+		tries += 1
+		var p2 := Island.HILL + Vector2(rng.randf_range(-14.0, 14.0), rng.randf_range(-14.0, 14.0))
+		var h := Island.height(p2.x, p2.y)
+		if Island.rockiness(p2.x, p2.y, h) < 0.45 or not free.call(p2):
+			continue
+		rocks += 1
+		var sc := Vector3(rng.randf_range(0.5, 1.3), rng.randf_range(0.35, 0.8), rng.randf_range(0.5, 1.3))
+		var grey := Color(0.64, 0.6, 0.58).darkened(rng.randf_range(0.0, 0.18))
+		b.sphere(1.0, Vector3(p2.x, h - 0.1, p2.y), grey, sc, Basis(Vector3.UP, rng.randf() * TAU), 7)
+		b.sphere(1.0, Vector3(p2.x + sc.x * 0.7, h - 0.15, p2.y + sc.z * 0.3), grey.lightened(0.05), sc * 0.45, Basis(Vector3.UP, rng.randf() * TAU), 6)
+		if sc.x > 0.8 and sc.z > 0.8:
+			var cs := CollisionShape3D.new()
+			var sph := SphereShape3D.new()
+			sph.radius = minf(sc.x, sc.z) * 0.85
+			cs.shape = sph
+			cs.position = Vector3(p2.x, h - 0.1, p2.y)
+			solid.add_child(cs)
+	var petals := [Color(1.0, 0.45, 0.6), Color(1.0, 0.9, 0.3), Color(1, 1, 1), Color(0.6, 0.55, 1.0), Color(0.55, 0.85, 1.0)]
+	var n := 0
+	tries = 0
+	while n < 70 and tries < 900:
+		tries += 1
+		var p2 := Island.HILL + Vector2(rng.randf_range(-15.0, 15.0), rng.randf_range(-15.0, 15.0))
+		var h := Island.height(p2.x, p2.y)
+		if h < 3.5 or Island.rockiness(p2.x, p2.y, h) > 0.1 or not free.call(p2):
+			continue
+		n += 1
+		if n % 9 == 0:
+			for j in 3:
+				b.sphere(0.4, Vector3(p2.x + j * 0.32 - 0.32, h + 0.2, p2.y + (j % 2) * 0.28), Color(0.32, 0.66, 0.3).lightened(j * 0.06), Vector3(1, 0.8, 1), Basis(), 7)
+		else:
+			var col: Color = petals[rng.randi() % petals.size()]
+			b.cylinder(0.015, 0.015, 0.28, Vector3(p2.x, h + 0.14, p2.y), Color(0.3, 0.6, 0.25), Basis(), 4)
+			b.sphere(0.065, Vector3(p2.x, h + 0.3, p2.y), col, Vector3(1, 0.6, 1), Basis(), 6)
+	# dessin à part, affiché seulement à moins de 90 m (avant : tout dans le décor de l'île)
+	var mi := b.build(world, Toon.vertex_color(), "Colline")
+	mi.visibility_range_end = 90.0
+	mi.visibility_range_end_margin = 8.0
 
 
 static func _welcome_sign(b: Builder, world: Node3D) -> void:
@@ -175,7 +243,7 @@ static func _welcome_sign(b: Builder, world: Node3D) -> void:
 	world.add_child(sub)
 
 	var help := Label3D.new()
-	help.text = "Grip : attraper / lancer\nViser un perso + gâchette : ÉCHANGE DE CORPS\nX : changer de perso   B : vue 1re / 3e personne\nA : sauter   Y : réplique   Joystick droit : tourner\nRamasse les coquillages de la plage : la Boutique Kawaii est à droite !\nLe Donjon des Boulettes est à gauche. Parle à Riku pour avoir une épée.\nSac : bouton menu (manette gauche). Pierre a un souci sur la plage..."
+	help.text = "Grip : attraper / lancer\nViser un perso + gâchette : ÉCHANGE DE CORPS\nViser un objet (lampe, tiroir, cloche...) + gâchette : l'utiliser\nX : changer de perso   B : vue 1re / 3e personne\nA : sauter   Y : réplique   Joystick droit : tourner\nRamasse les coquillages de la plage : la Boutique Kawaii est à droite !\nLe Donjon des Boulettes est à gauche. Parle à Riku pour avoir une épée.\nSac : bouton menu (manette gauche). Pierre a un souci sur la plage..."
 	help.font_size = 36
 	help.outline_size = 10
 	help.outline_modulate = INK

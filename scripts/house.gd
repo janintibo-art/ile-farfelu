@@ -6,6 +6,7 @@ const Toon := preload("res://scripts/toon.gd")
 const Builder := preload("res://scripts/builder.gd")
 const Island := preload("res://scripts/island.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Deco := preload("res://scripts/deco.gd")
 
 const FL := 0.03    # dessus du plancher
 const WH := 3.0     # hauteur des murs
@@ -21,6 +22,9 @@ var player: Node3D
 var door_hinge: Node3D
 var _door_angle := 0.0
 var _door_open := false
+var light_main: OmniLight3D    # v47 : interrupteurs (objets.gd)
+var light_bed: OmniLight3D
+var tv_label: Label3D
 
 
 func build() -> void:
@@ -31,6 +35,14 @@ func build() -> void:
 	b.box(Vector3(10.6, 1.2, 8.6), Vector3(0, FL - 0.1 - 0.6, 0), Color(0.7, 0.66, 0.62))
 	b.box(Vector3(10.2, 0.2, 8.2), Vector3(0, FL - 0.1, 0), WOOD)
 	b.box(Vector3(2.4, 0.06, 1.4), Vector3(0, FL - 0.03, 4.8), WOOD_DARK)
+	# v47 : les lattes du plancher (et plus bas d'autres détails), dessinées seulement de près
+	var ib := Builder.new()
+	var pc := WOOD.darkened(0.22)
+	for k in range(1, 22):
+		ib.box(Vector3(0.02, 0.006, 7.8), Vector3(-4.9 + k * 0.45, FL + 0.003, 0), pc, false)
+	for k in 22:
+		for j in 2:
+			ib.box(Vector3(0.45, 0.006, 0.02), Vector3(-4.9 + 0.225 + k * 0.45, FL + 0.003, -3.9 + fposmod(k * 0.37 + j * 0.5, 1.0) * 7.8), pc, false)
 
 	# Murs extérieurs (avec porte et fenêtres)
 	_wall_x(b, 4.0, -5.1, 5.1, [[-3.8, -2.2, 1.0, 2.2], [-0.7, 0.7, 0.0, 2.3], [2.2, 3.8, 1.0, 2.2]], WALL)
@@ -56,7 +68,13 @@ func build() -> void:
 	_living_room(b)
 	_kitchen(b)
 	_bedroom(b)
+	# v47 : horloge et étagère de la cuisine, tableaux
+	Deco.wall_clock(ib, Vector3(-3.3, FL + 2.25, -3.9), Vector3(0, 0, 1), 0.24, Color(1.0, 0.97, 0.9), Color(0.95, 0.45, 0.4), 10.0)
+	Deco.shelf(ib, Vector3(-3.6, FL + 1.55, -3.9), Vector3(0, 0, 1), 1.4, "jars", 11)
+	Deco.frame(ib, Vector3(4.05, FL + 1.75, -3.9), Vector3(0, 0, 1), Vector2(0.7, 0.5), 0)
+	Deco.frame(ib, Vector3(-4.9, FL + 1.7, 1.95), Vector3(1, 0, 0), Vector2(0.5, 0.45), 3, Color(0.4, 0.7, 0.9))
 	b.build(self, Toon.vertex_color(), "House")
+	Deco.finish(ib, self, 0.0, 16.0)
 
 	_door()
 	_signs()
@@ -219,6 +237,7 @@ func _signs() -> void:
 	tv.position = Vector3(0.69, FL + 0.95, 1.8)
 	tv.rotation.y = -PI / 2.0
 	add_child(tv)
+	tv_label = tv
 
 	var poster := Label3D.new()
 	poster.text = "HÉROS\nDU\nDIMANCHE"
@@ -245,6 +264,8 @@ func _lights() -> void:
 	l2.light_energy = 1.2
 	l2.omni_range = 6.0
 	add_child(l2)
+	light_main = l1
+	light_bed = l2
 
 
 func _physics_process(delta: float) -> void:

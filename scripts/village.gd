@@ -47,6 +47,7 @@ const VAU := preload("res://scripts/auberge.gd")
 const VQ2 := preload("res://scripts/quetes2.gd")
 const VQ3 := preload("res://scripts/quetes3.gd")
 const VMO := preload("res://scripts/monde.gd")
+const Deco := preload("res://scripts/deco.gd")
 
 const INK := Color(0.13, 0.08, 0.17)
 const H := Island.VILLAGE_H
@@ -98,6 +99,7 @@ var _nina_away := false
 var _glass: MeshInstance3D
 var _sp_cand: Array = []     # v46 : habitants assez proches pour être testés à chaque image
 var _sp_frame := 0
+var ticket_label: Label3D      # v47 : le distributeur de tickets de la mairie
 
 
 func build(p_world: Node3D, p_player) -> void:
@@ -340,7 +342,16 @@ func _inn() -> void:
 	_inn_photo(b, w)
 	VB.plant(b, Vector3(-4.3, 0, 3.8))
 	VB.plant(b, Vector3(4.3, 0, 3.8))
+	# v47 : plancher, poutres, plinthes, rideaux et tableaux
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	Deco.room(ib, w, d, h, {"floor": Color(0.72, 0.52, 0.34), "windows": false, "door_w": 1.6, "beam": Color(0.42, 0.27, 0.18)})
+	var fx := 0.8 + (w - 1.6) * 0.25
+	for sx in [-1.0, 1.0]:
+		Deco.window_in(ib, Vector3(sx * fx, minf(1.6, h * 0.45), d * 0.5 - VB.WALL_T), Vector3(0, 0, -1), Color(0.85, 0.3, 0.32))
+		Deco.frame(ib, Vector3(sx * 1.5, 1.85, d * 0.5 - VB.WALL_T), Vector3(0, 0, -1), Vector2(0.55, 0.45), 0 if sx < 0.0 else 3)
+	Deco.frame(ib, Vector3(4.2, 2.85, -1.2), Vector3(-1, 0, 0), Vector2(0.9, 0.55), 1, Color(0.75, 0.55, 0.25))
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
 	VB.label(n, "AUBERGE DU\nDERNIER VERRE", Vector3(0, 2.95, d * 0.5 + 0.15), 0.0032, Color(1.0, 0.92, 0.6), 56, 0.0, 12)
 	for k in 8:
 		VB.label(n, str(k + 1), Vector3(-2.45 + k * 0.95, 2.25, dz + 0.1), 0.0034, Color(0.25, 0.15, 0.2), 48, 0.0, 0)
@@ -448,7 +459,12 @@ func _hall() -> void:
 	VB.plant(b, Vector3(-6.0, 0, -3.5))
 	VB.plant(b, Vector3(1.8, 0, 3.4))
 	VB.flag(b, Vector3(-1.6, 0, 3.7), 2.6)
+	# v47 : carrelage, poutres, plinthes, fenêtres avec rideaux
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	Deco.room(ib, w, d, h, {"floor": Color(0.88, 0.82, 0.7), "floor_style": "tiles", "door_w": 2.0,
+		"curtain": Color(0.28, 0.55, 0.6), "beam": Color(0.55, 0.42, 0.32)})
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
 	VB.label(n, "MAIRIE", Vector3(0, h + 1.9, d * 0.5 + 1.3), 0.008, Color(0.25, 0.4, 0.45), 64, 0.0, 0)
 	VB.label(n, "MAIRIE DE PORT-BISCORNU", Vector3(0, h - 0.4, d * 0.5 + 0.6), 0.0035, Color(0.3, 0.3, 0.4), 52, 0.0, 0)
 	var names := ["GUICHET 1\nObjets perdus", "GUICHET 2\nObjets trouvés", "GUICHET 3\nObjets qu'on n'est pas\ncertain d'avoir perdus"]
@@ -459,7 +475,7 @@ func _hall() -> void:
 	var days := ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"]
 	for k in 7:
 		VB.label(n, days[k] if k != 1 else "MAR ?", Vector3(-4.5 + k * 1.0, wy - 0.62, bz + 0.3), 0.0024, Color(1, 1, 0.9) if k != 1 else Color(1.0, 0.7, 0.7), 40, 0.0, 6)
-	VB.label(n, "Votre numéro : 63\nNuméro en cours : 12", Vector3(-5.9, 1.55, 3.3), 0.0016, Color(0.2, 0.2, 0.25), 40, 0.0, 0)
+	ticket_label = VB.label(n, "Votre numéro : 63\nNuméro en cours : 12", Vector3(-5.9, 1.55, 3.3), 0.0016, Color(0.2, 0.2, 0.25), 40, 0.0, 0)
 	VB.label(n, "BUREAU DU MAIRE\nThéodore Patatras", Vector3(4.0, 2.4, -4.0 + 0.2), 0.003, Color(0.95, 0.85, 0.6), 48, 0.0, 8)
 	VB.label(n, "FORMULAIRES\nD'ARRIVÉE", Vector3(5.28, 2.65, 0.8), 0.0026, Color(1.0, 0.95, 0.75), 40, -PI * 0.5, 6)
 	# Le maire derrière son bureau
@@ -521,7 +537,40 @@ func _shop() -> void:
 	# Table dehors avec des trucs
 	VB.table(b, Vector3(2.2, 0, d * 0.5 + 1.0), 0.5)
 	Props.paint(b, "miroir", Transform3D(Basis(Vector3.RIGHT, -1.2), Vector3(2.2, 0.85, d * 0.5 + 1.0)))
+	# v47 : lambris, rideaux, lampe, objets suspendus aux poutres, bac à bonnes affaires
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	var ix := w * 0.5 - VB.WALL_T
+	var iz := d * 0.5 - VB.WALL_T
+	Deco.room(ib, w, d, h, {"floor": Color(0.8, 0.66, 0.5), "wains": Color(0.5, 0.74, 0.64),
+		"curtain": Color(0.62, 0.42, 0.82), "lamp": Color(0.95, 0.8, 0.4)})
+	var bz := -iz + 2.5 * (2.0 * iz) / 3.0
+	var top := h - 0.14
+	ib.cylinder(0.008, 0.008, 0.5, Vector3(-1.6, top - 0.25, bz), INK, Basis(), 4)
+	ib.box(Vector3(0.2, 0.06, 0.2), Vector3(-1.6, top - 0.52, bz), VB.DARK_WOOD, false)
+	ib.box(Vector3(0.16, 0.24, 0.16), Vector3(-1.6, top - 0.67, bz), Color(1.0, 0.9, 0.55), false)
+	ib.box(Vector3(0.2, 0.05, 0.2), Vector3(-1.6, top - 0.81, bz), VB.DARK_WOOD, false)
+	ib.cylinder(0.008, 0.008, 0.3, Vector3(-0.5, top - 0.15, bz), INK, Basis(), 4)
+	Props.paint(ib, "chicken", Transform3D(Basis(Vector3.RIGHT, PI), Vector3(-0.5, top - 0.55, bz)))
+	ib.cylinder(0.008, 0.008, 0.25, Vector3(0.6, top - 0.12, bz), INK, Basis(), 4)
+	ib.cylinder(0.0, 0.09, 0.75, Vector3(0.6, top - 0.62, bz), Color(0.35, 0.5, 0.9), Basis(Vector3.RIGHT, PI), 8)
+	ib.torus(0.02, 0.05, Vector3(0.6, top - 0.27, bz), VB.DARK_WOOD, Basis(Vector3.RIGHT, PI * 0.5))
+	ib.cylinder(0.008, 0.008, 0.3, Vector3(1.6, top - 0.15, bz), INK, Basis(), 4)
+	Props.paint(ib, "sardine", Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(1.6, top - 0.5, bz)))
+	VB.crate(ib, Vector3(2.0, 0.03, 1.5), Vector3(0.85, 0.5, 0.6), Color(0.85, 0.65, 0.4), 0.0)
+	var bin := ["bouton", "corde", "poignee", "chaussette", "cuillere", "bouchon", "cle_vide", "canard"]
+	for k in bin.size():
+		Props.paint(ib, bin[k], Transform3D(Basis(Vector3.UP, k * 0.9) * Basis(Vector3.RIGHT, 0.4 * (k % 3)), Vector3(1.7 + (k % 4) * 0.2, 0.6 + (k % 2) * 0.05, 1.35 + (k / 4) * 0.25)))
+	ib.cylinder(0.025, 0.025, 1.7, Vector3(-2.3, 0.88, 1.75), VB.DARK_WOOD, Basis(), 6)
+	ib.cylinder(0.22, 0.25, 0.05, Vector3(-2.3, 0.055, 1.75), VB.DARK_WOOD, Basis(), 10)
+	ib.cylinder(0.14, 0.17, 0.12, Vector3(-2.3, 1.78, 1.75), Color(0.25, 0.22, 0.3), Basis(), 10)
+	ib.cylinder(0.24, 0.24, 0.02, Vector3(-2.3, 1.72, 1.75), Color(0.25, 0.22, 0.3), Basis(), 12)
+	ib.box(Vector3(0.12, 0.7, 0.04), Vector3(-2.2, 1.3, 1.85), Color(0.95, 0.4, 0.4), false, Basis(Vector3.FORWARD, 0.15))
+	Deco.rug(ib, Vector3(0, 0, 1.75), Vector2(1.6, 0.9), Color(0.55, 0.35, 0.7), Color(0.95, 0.8, 0.4))
+	Deco.frame(ib, Vector3(-ix, 1.8, 1.5), Vector3(1, 0, 0), Vector2(0.55, 0.5), 4)
+	Deco.frame(ib, Vector3(ix, 1.85, 1.6), Vector3(-1, 0, 0), Vector2(0.5, 0.4), 3)
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
+	VB.label(n, "BONNES AFFAIRES\n(ou pas)", Vector3(2.0, 0.42, 1.815), 0.0022, Color(1.0, 0.95, 0.6), 40, 0.0, 8)
 	VB.label(n, "BARNABÉ", Vector3(0, 3.0, d * 0.5 + 0.12), 0.0045, Color(1.0, 0.92, 0.7), 56, 0.0, 12)
 	VB.label(n, "Objets probablement utiles", Vector3(0, 2.72, d * 0.5 + 0.12), 0.0021, Color(1.0, 0.92, 0.7), 40, 0.0, 6)
 	var prices := ["Poignée : 4", "Bouton : 2", "Corde : 3", "Miroir : 5", "Clé : 6"]

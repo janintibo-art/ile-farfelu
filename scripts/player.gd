@@ -512,7 +512,7 @@ func _make_hud() -> void:
 	var layer := CanvasLayer.new()
 	world.add_child(layer)
 	_hud = Label.new()
-	_hud.text = "Pas de casque détecté : mode PC\nZQSD / WASD : bouger · Souris : regarder (clic pour la capturer)\nEspace : sauter · V : vue 1re/3e · C : changer de perso\nE : échange de corps avec le perso visé · Clic : attraper / lancer\nF : réplique · R : manger ce qu'on tient · 1 à 6 : choisir dans un menu\nG : sortir l'épée ou la canne (clic pour frapper / lancer) · I : sac · H : cacher l'aide · Échap : libérer la souris"
+	_hud.text = "Pas de casque détecté : mode PC\nZQSD / WASD : bouger · Souris : regarder (clic pour la capturer)\nEspace : sauter · V : vue 1re/3e · C : changer de perso\nE : échange de corps avec le perso visé · Clic : utiliser l'objet visé, attraper / lancer\nF : réplique · R : manger ce qu'on tient · 1 à 6 : choisir dans un menu\nG : sortir l'épée ou la canne (clic pour frapper / lancer) · I : sac · H : cacher l'aide · Échap : libérer la souris"
 	_hud.position = Vector2(16, 12)
 	_hud.add_theme_color_override("font_color", Color(1, 1, 1))
 	_hud.add_theme_color_override("font_outline_color", Color(0.13, 0.08, 0.17))
@@ -576,7 +576,11 @@ func on_shell() -> void:
 func eat(rb: RigidBody3D) -> void:
 	var kind := str(rb.get("kind"))
 	var effect := Items.food_effect(kind)
-	Fx.text(world, _front(1.2) + Vector3(0, 0.2, 0), "MIAM !", Color(1.0, 0.8, 0.3), 0.8)
+	# v47 : chaque aliment a son bruit, et les fruits / pains redonnent un cœur
+	var txt: String = {"pomme": "CROC !", "croissant": "Croustillant !", "pain": "Miam, du pain frais !", "onigiri": "Mmmh, du riz !"}.get(kind, "MIAM !")
+	Fx.text(world, _front(1.2) + Vector3(0, 0.2, 0), txt, Color(1.0, 0.8, 0.3), 0.8)
+	if kind in ["pomme", "croissant", "pain", "onigiri"] and hearts < MAX_HEARTS:
+		hearts += 1
 	rb.queue_free()
 	if effect != "":
 		apply_effect(effect)

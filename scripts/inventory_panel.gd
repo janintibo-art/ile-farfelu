@@ -191,6 +191,8 @@ func _do(action: String, id: String) -> void:
 					Fx.text(player.world, player._front(1.2) + Vector3(0, 0.2, 0), "MIAM !", Color(1.0, 0.8, 0.3), 0.8)
 					if effect != "":
 						player.apply_effect(effect)
+					if it["kind"] in ["pomme", "croissant", "pain"] and player.hearts < 5:
+						player.hearts += 1   # v47 : un fruit ou un pain redonne un cœur
 				_:
 					Save.add_item(id, -1)
 					var pos: Vector3 = player.camera.global_position + (-player.camera.global_basis.z) * 0.6 + Vector3(0, -0.2, 0)

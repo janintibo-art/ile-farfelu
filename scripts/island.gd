@@ -37,7 +37,7 @@ static var _shore_bytes := PackedByteArray()
 const UNDER := -0.6          # en dessous : invisible sous l'eau opaque
 const BLOCK := 4             # taille des gros carreaux sous l'eau (en petits carreaux)
 const CACHE_PATH := "user://cache/relief.bin"
-const CACHE_VERSION := 1     # à augmenter si on change la façon de construire le maillage
+const CACHE_VERSION := 2     # à augmenter si on change la façon de construire le maillage (v47 : colline verte)
 const SHORE_N := 192
 
 
@@ -209,7 +209,10 @@ static func _color(h: float, x: float, z: float) -> Color:
 		return wet.darkened(clampf(-h * 0.08, 0.0, 0.45))
 	var g := grass_a.lerp(grass_b, (noise().get_noise_2d(x * 5.0, z * 5.0) + 1.0) * 0.5)
 	var c := sand.lerp(g, smoothstep(0.7, 1.2, h))
-	c = c.lerp(rock, smoothstep(6.0, 8.0, h))
+	# v47 : la colline reste verte, avec des affleurements de roche (avant : un gros
+	# chapeau de terre brune uni au-dessus de 6 m)
+	c = c.lerp(rock, rockiness(x, z, h))
+	c = c.lerp(Color(0.5, 0.74, 0.4), smoothstep(6.0, 9.0, h) * 0.35 * (1.0 - rockiness(x, z, h)))
 	if is_path(x, z) and h > 0.0:
 		c = path
 	# Pavés du village (damier discret) avec bord d'herbe
@@ -225,6 +228,15 @@ static func _color(h: float, x: float, z: float) -> Color:
 	if dc < 3.0:
 		c = c.lerp(Color(0.55, 0.5, 0.35), (1.0 - dc / 3.0) * 0.5)
 	return c
+
+
+## v47 : roche apparente sur le haut de la colline (0 = herbe, 1 = roche), par taches.
+static func rockiness(x: float, z: float, h: float) -> float:
+	var hill := smoothstep(5.0, 8.0, h)
+	if hill <= 0.0:
+		return 0.0
+	var nz := noise().get_noise_2d(x * 6.0 + 300.0, z * 6.0 - 120.0)
+	return hill * smoothstep(0.0, 0.25, nz) * 0.92
 
 
 ## v46 : le relief est calculé une seule fois, puis gardé dans un fichier cache

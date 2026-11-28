@@ -16,6 +16,7 @@ const Characters := preload("res://scripts/characters.gd")
 const Talker := preload("res://scripts/talker.gd")
 const ChoiceButton := preload("res://scripts/choice_button.gd")
 const VB := preload("res://scripts/village_build.gd")
+const Deco := preload("res://scripts/deco.gd")
 
 const H := Island.VILLAGE_H
 const INK := Color(0.13, 0.08, 0.17)
@@ -181,7 +182,29 @@ func _bakery() -> void:
 	b.box(Vector3(0.36, 0.05, 0.26), Vector3(1.7, 0.83, -0.9), Color(0.75, 0.2, 0.25), false, Basis(Vector3.UP, 0.4))
 	b.box(Vector3(1.2, 1.3, 0.8), Vector3(-1.9, 0.65, -0.5), Color(0.5, 0.45, 0.45), true)
 	b.box(Vector3(0.7, 0.45, 0.1), Vector3(-1.9, 0.7, -0.08), Color(0.2, 0.1, 0.1), false)
+	# v47 : l'intérieur prend vie (lambris, poutres, rideaux, sacs de farine, paniers...)
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	Deco.room(ib, BAKERY["w"], d, BAKERY["h"], {"floor": Color(0.85, 0.75, 0.6), "wains": Color(0.8, 0.58, 0.4),
+		"curtain": Color(0.92, 0.36, 0.32), "lamp": Color(0.98, 0.82, 0.45)})
+	ib.sphere(0.36, Vector3(-1.9, 1.05, -0.5), Color(1.0, 0.55, 0.2), Vector3(0.9, 0.45, 0.12), Basis(), 10)   # lueur du four
+	ib.box(Vector3(0.9, 0.08, 0.2), Vector3(-1.9, 0.46, -0.02), Color(0.35, 0.3, 0.3), false)
+	Deco.sack(ib, Vector3(-1.85, 0.03, 1.55))
+	Deco.sack(ib, Vector3(-1.35, 0.03, 1.85), Color(0.9, 0.86, 0.76), Color(0.9, 0.4, 0.35))
+	Deco.sack(ib, Vector3(-1.7, 0.48, 1.7), Color(0.94, 0.9, 0.8), Color(0.4, 0.55, 0.9), 0.35)
+	ib.collider(Vector3(1.1, 0.9, 0.9), Vector3(-1.6, 0.45, 1.7))
+	Deco.basket(ib, Vector3(-1.15, 1.065, 0.42), "baguettes")
+	Deco.basket(ib, Vector3(1.25, 1.065, 0.4), "bread", 0.22)
+	# Ardoise du jour, pelle à pain, horloge au-dessus de la porte, paillasson
+	var ix: float = BAKERY["w"] * 0.5 - VB.WALL_T
+	ib.box(Vector3(0.05, 0.86, 1.06), Vector3(ix - 0.025, 1.9, 1.4), VB.DARK_WOOD, false)
+	ib.box(Vector3(0.06, 0.74, 0.94), Vector3(ix - 0.03, 1.9, 1.4), Color(0.16, 0.2, 0.18), false)
+	ib.cylinder(0.02, 0.02, 1.5, Vector3(-2.15, 0.78, 0.75), VB.WOOD, Basis(Vector3.FORWARD, -0.2), 6)
+	ib.box(Vector3(0.04, 0.36, 0.3), Vector3(-2.0, 1.55, 0.75), VB.WOOD.lightened(0.1), false, Basis(Vector3.FORWARD, -0.2))
+	Deco.wall_clock(ib, Vector3(0, 2.8, d * 0.5 - VB.WALL_T), Vector3(0, 0, -1), 0.22, Color(0.98, 0.96, 0.9), VB.DARK_WOOD, 7.0)
+	Deco.rug(ib, Vector3(0, 0, 1.85), Vector2(1.3, 0.6), Color(0.55, 0.38, 0.25), Color(0.75, 0.55, 0.3))
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
+	VB.label(n, "LE MENU\nPain d'hier : 1\nPain de demain : 3\nPain de mardi : ???", Vector3(ix - 0.065, 1.92, 1.4), 0.0021, Color(0.95, 0.95, 0.9), 36, -PI * 0.5, 0)
 	VB.label(n, "BOULANGERIE", Vector3(0, 2.85, d * 0.5 + 0.12), 0.0045, Color(0.5, 0.25, 0.15), 56, 0.0, 6)
 	VB.label(n, "Pain frais d'hier, de demain et d'aujourd'hui", Vector3(0, 2.55, d * 0.5 + 0.12), 0.0018, Color(0.5, 0.25, 0.15), 40, 0.0, 0)
 	_npc(n, "basile", Characters.BASILE, Vector3(0, 0.03, -0.55), PI)
@@ -208,7 +231,33 @@ func _workshop() -> void:
 		b.cylinder(0.22 + 0.04 * (i % 3), 0.22 + 0.04 * (i % 3), 0.06, Vector3(-1.5 + i * 0.35, 1.0 + 0.03 * i, -d * 0.5 + 0.45), Color(0.6, 0.6, 0.68).darkened(0.08 * i), Basis(), 12)
 	for i in 4:
 		VB.crate(b, Vector3(1.8, 0.0, 0.2 + i * 0.1), Vector3(0.5, 0.4, 0.5), Color(0.72, 0.55, 0.36), 0.3 * i)
+	# v47 : panneau à outils, étagères, étau, caisse à outils, tonneau, échelle, copeaux
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	var iz := d * 0.5 - VB.WALL_T
+	var ix: float = WORKSHOP["w"] * 0.5 - VB.WALL_T
+	Deco.room(ib, WORKSHOP["w"], d, WORKSHOP["h"], {"floor": Color(0.6, 0.5, 0.4), "wains": Color(0.62, 0.48, 0.34)})
+	Deco.tool_board(ib, Vector3(-1.25, 2.12, -iz), Vector3(0, 0, 1), 1.3)
+	Deco.shelf(ib, Vector3(1.25, 2.15, -iz), Vector3(0, 0, 1), 1.2, "cans", 31)
+	Deco.shelf(ib, Vector3(1.25, 1.75, -iz), Vector3(0, 0, 1), 1.2, "jars", 32)
+	ib.box(Vector3(0.22, 0.08, 0.18), Vector3(-1.45, 1.0, -0.98), Color(0.4, 0.45, 0.55), false)
+	ib.box(Vector3(0.05, 0.14, 0.16), Vector3(-1.53, 1.1, -0.98), Color(0.45, 0.5, 0.6), false)
+	ib.box(Vector3(0.05, 0.14, 0.16), Vector3(-1.37, 1.1, -0.98), Color(0.45, 0.5, 0.6), false)
+	ib.cylinder(0.012, 0.012, 0.3, Vector3(-1.45, 1.08, -0.86), Color(0.75, 0.75, 0.8), Basis(Vector3.FORWARD, PI * 0.5), 6)
+	ib.box(Vector3(0.55, 0.85, 0.5), Vector3(-ix + 0.28, 0.43, 0.75), Color(0.85, 0.28, 0.25), true)
+	for k in 2:
+		ib.box(Vector3(0.02, 0.2, 0.42), Vector3(-ix + 0.565, 0.18 + k * 0.24, 0.75), Color(0.75, 0.22, 0.2), false)
+		ib.box(Vector3(0.03, 0.03, 0.16), Vector3(-ix + 0.585, 0.18 + k * 0.24, 0.75), Color(0.8, 0.8, 0.85), false)
+	Deco.barrel(ib, Vector3(1.95, 0.03, 1.25))
+	for sx in [-0.2, 0.2]:
+		ib.box(Vector3(0.05, 2.6, 0.05), Vector3(2.0, 1.28, -0.85 + sx), VB.WOOD, false, Basis(Vector3.FORWARD, -0.12))
+	for k in 7:
+		ib.box(Vector3(0.04, 0.04, 0.44), Vector3(1.88 + k * 0.045, 0.3 + k * 0.33, -0.85), VB.WOOD.darkened(0.1), false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for k in 14:
+		ib.sphere(0.06, Vector3(rng.randf_range(-1.6, 1.6), 0.035, rng.randf_range(-0.85, -0.3)), Color(0.95, 0.85, 0.6), Vector3(1.0, 0.25, 0.6), Basis(Vector3.UP, rng.randf() * TAU), 5)
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
 	VB.label(n, "ATELIER DU PORT", Vector3(0, 2.75, d * 0.5 + 0.12), 0.004, Color(0.2, 0.25, 0.3), 56, 0.0, 6)
 	VB.label(n, "Fermé pour inventaire.\nL'inventaire est introuvable.", Vector3(0, 1.5, -d * 0.5 + 0.12), 0.002, Color(0.25, 0.2, 0.2), 40, 0.0, 0)
 	piece_b_node = Node3D.new()
@@ -233,14 +282,39 @@ func _petronille() -> void:
 	var b: Builder = s[1]
 	v.nodes["petronille"] = n
 	VB.table(b, Vector3(0.0, 0, -0.2), 0.6, Color(0.95, 0.85, 0.7))
-	b.sphere(0.14, Vector3(0.0, 0.98, -0.2), Color(0.95, 0.9, 0.95), Vector3(1.0, 0.85, 1.0), Basis(), 8)
-	b.box(Vector3(1.0, 0.9, 0.9), Vector3(-1.6, 0.45, -1.4), Color(0.7, 0.35, 0.5), true)
-	b.box(Vector3(1.0, 0.9, 0.2), Vector3(-1.6, 1.1, -1.85), Color(0.62, 0.3, 0.45), false)
-	VB.plant(b, Vector3(1.8, 0, -1.6))
-	VB.plant(b, Vector3(-1.9, 0, 1.6))
+	# v47 : nappe en dentelle, gâteau, vrai fauteuil, bibliothèque, tapis rond, rideaux...
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	ib.cylinder(0.64, 0.66, 0.02, Vector3(0.0, 0.825, -0.2), Color(0.99, 0.97, 0.98), Basis(), 16)
+	for k in 12:
+		var a := k * TAU / 12.0
+		ib.sphere(0.07, Vector3(cos(a) * 0.64, 0.8, -0.2 + sin(a) * 0.64), Color(0.99, 0.97, 0.98), Vector3(1, 0.6, 1), Basis(), 5)
+	ib.cylinder(0.16, 0.16, 0.015, Vector3(0.25, 0.845, -0.45), Color(0.95, 0.95, 1.0), Basis(), 12)
+	ib.cylinder(0.12, 0.12, 0.1, Vector3(0.25, 0.9, -0.45), Color(0.98, 0.85, 0.7), Basis(), 12)
+	ib.cylinder(0.125, 0.125, 0.02, Vector3(0.25, 0.96, -0.45), Color(1.0, 0.6, 0.75), Basis(), 12)
+	ib.sphere(0.025, Vector3(0.25, 0.99, -0.45), Color(0.9, 0.15, 0.25), Vector3.ONE, Basis(), 6)
+	Deco.armchair(ib, Vector3(-1.6, 0.03, -1.4), 0.93, Color(0.7, 0.35, 0.5))
+	VB.plant(ib, Vector3(1.8, 0, -1.6))
+	VB.plant(ib, Vector3(-1.9, 0, 1.6))
 	for i in 4:
-		b.box(Vector3(0.7, 0.5, 0.05), Vector3(-1.2 + i * 0.8, 2.0, -d * 0.5 + 0.15), Color(0.95, 0.9, 0.8), false)
+		ib.box(Vector3(0.7, 0.5, 0.05), Vector3(-1.2 + i * 0.8, 2.0, -d * 0.5 + 0.15), Color(0.95, 0.9, 0.8), false)
+	var ix: float = PETRO["w"] * 0.5 - VB.WALL_T
+	Deco.room(ib, PETRO["w"], d, PETRO["h"], {"floor": Color(0.78, 0.55, 0.5), "wains": Color(0.98, 0.9, 0.93),
+		"trim": Color(0.75, 0.45, 0.55), "curtain": Color(0.99, 0.96, 0.98), "lamp": Color(1.0, 0.7, 0.8)})
+	Deco.round_rug(ib, Vector3(0, 0, -0.2), 1.15, Color(0.62, 0.35, 0.55), Color(0.98, 0.85, 0.6))
+	Deco.bookcase(ib, Vector3(ix, 0.03, 1.28), Vector3(-1, 0, 0), 1.0, 2.0, 71, Color(0.62, 0.4, 0.3))
+	Deco.frame(ib, Vector3(ix, 1.75, -1.25), Vector3(-1, 0, 0), Vector2(0.5, 0.62), 2, Color(0.9, 0.75, 0.35))
+	ib.cylinder(0.25, 0.25, 0.03, Vector3(-0.5, 0.62, -1.75), Color(0.9, 0.8, 0.65), Basis(), 12)
+	ib.cylinder(0.03, 0.05, 0.6, Vector3(-0.5, 0.32, -1.75), VB.DARK_WOOD, Basis(), 6)
+	ib.cylinder(0.15, 0.15, 0.03, Vector3(-0.5, 0.045, -1.75), VB.DARK_WOOD, Basis(), 8)
+	Deco.basket(ib, Vector3(1.25, 0.03, 1.35), "", 0.32)
+	ib.cylinder(0.25, 0.25, 0.06, Vector3(1.25, 0.2, 1.35), Color(0.95, 0.6, 0.7), Basis(), 12)
+	ib.sphere(0.17, Vector3(1.25, 0.32, 1.35), Color(0.98, 0.65, 0.3), Vector3(1.3, 0.7, 1.0), Basis(Vector3.UP, 0.5), 10)
+	ib.sphere(0.1, Vector3(1.08, 0.36, 1.45), Color(0.98, 0.65, 0.3), Vector3.ONE, Basis(), 8)
+	for sx in [-1.0, 1.0]:
+		ib.prism(Vector3(0.06, 0.07, 0.03), Vector3(1.08 + sx * 0.05, 0.46, 1.45), Color(0.98, 0.6, 0.28), Basis(Vector3.UP, 0.5))
+	ib.capsule(0.035, 0.3, Vector3(1.42, 0.27, 1.22), Color(0.98, 0.65, 0.3), Basis(Vector3.UP, 0.9) * Basis(Vector3.RIGHT, PI * 0.5))
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
 	VB.label(n, "CHEZ PÉTRONILLE", Vector3(0, 2.7, d * 0.5 + 0.12), 0.0038, Color(0.35, 0.2, 0.3), 56, 0.0, 6)
 	VB.label(n, "« Hier »    « Demain »    « Plus tard »    « Peut-être »", Vector3(0, 1.55, -d * 0.5 + 0.12), 0.0014, Color(0.3, 0.2, 0.25), 40, 0.0, 0)
 	_npc(n, "petronille", Characters.PETRONILLE, Vector3(0.9, 0.03, -0.9), PI)
@@ -261,7 +335,30 @@ func _ruin() -> void:
 	VB.crate(b, Vector3(1.9, 0.6, -1.7), Vector3(0.5, 0.4, 0.5), Color(0.5, 0.4, 0.3), 0.9)
 	for i in 3:
 		b.box(Vector3(0.9, 0.7, 0.03), Vector3(-1.4 + i * 1.3, 1.9, -d * 0.5 + 0.15), Color(0.9, 0.85, 0.7), false)
+	# v47 : poussière, toiles d'araignée, meubles sous des draps, lunette pointée vers le ciel
+	var ib := Builder.new()   # v47 : détails intérieurs, dessinés seulement de près
+	var ix: float = RUIN["w"] * 0.5 - VB.WALL_T
+	var iz := d * 0.5 - VB.WALL_T
+	var h: float = RUIN["h"]
+	Deco.room(ib, RUIN["w"], d, h, {"floor": Color(0.5, 0.43, 0.38), "wains": Color(0.52, 0.48, 0.47),
+		"trim": Color(0.33, 0.28, 0.26), "beam": Color(0.36, 0.28, 0.22), "curtain": Color(0.58, 0.52, 0.62)})
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		Deco.cobweb(ib, Vector3(c.x * ix, h - 0.14, c.y * iz), Vector2(-c.x, -c.y), 0.42)
+	Deco.dust_sheet(ib, Vector3(-1.5, 0.03, 1.35), Vector3(1.4, 0.8, 0.7))
+	Deco.dust_sheet(ib, Vector3(-2.0, 0.03, 0.55), Vector3(0.45, 1.1, 0.45), 0.3)
+	Deco.chair(ib, Vector3(0.55, 0.03, 1.0), 0.7, VB.WOOD.darkened(0.2), true)
+	for k in 3:
+		for j in 3 + k % 2:
+			ib.box(Vector3(0.2, 0.05, 0.15), Vector3(1.55 + k * 0.24, 0.055 + j * 0.052, 1.0 + (k % 2) * 0.1), Deco.BOOKS[(k * 3 + j) % 8], false, Basis(Vector3.UP, 0.2 * j - 0.3))
+	Deco.candle(ib, Vector3(-0.25, 0.8, -1.3))
+	Deco.candle(ib, Vector3(-1.9, 0.8, -1.25), 0.08)
+	Deco.telescope(ib, Vector3(1.55, 0.03, 0.05), -PI * 0.5, 0.35)
+	ib.box(Vector3(0.6, 0.35, 0.02), Vector3(0.4, 0.75, -iz + 0.01), Color(0.78, 0.74, 0.7), false)
+	ib.box(Vector3(0.02, 0.4, 0.5), Vector3(-ix + 0.01, 2.35, -0.95), Color(0.78, 0.74, 0.7), false)
+	ib.box(Vector3(0.45, 0.02, 0.012), Vector3(0.45, 0.8, -iz + 0.025), Color(0.35, 0.3, 0.3), false, Basis(Vector3.BACK, 0.5))
+	Deco.frame(ib, Vector3(-ix, 1.75, -1.45), Vector3(1, 0, 0), Vector2(0.45, 0.55), 1, Color(0.55, 0.45, 0.35))
 	b.build(n, Toon.vertex_color(0.01), "Mesh")
+	Deco.finish(ib, n)
 	var cards := ["CARTE DU CIEL\n(mardi, 21 h)", "PLAN DE L'HORLOGE", "CARTE DU PHARE"]
 	for i in 3:
 		VB.label(n, cards[i], Vector3(-1.4 + i * 1.3, 1.9, -d * 0.5 + 0.18), 0.0016, Color(0.3, 0.2, 0.2), 40, 0.0, 0)

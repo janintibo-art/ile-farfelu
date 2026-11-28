@@ -33,6 +33,9 @@ const ITEMS := {
 	"glace": {"name": "Glace arc-en-ciel", "type": "food", "kind": "glace", "sell": 1},
 	"ramen": {"name": "Ramen ultra piquant", "type": "food", "kind": "ramen", "sell": 2},
 	"bonbon": {"name": "Bonbon à l'hélium", "type": "food", "kind": "bonbon", "sell": 1},
+	"pomme": {"name": "Pomme croquante", "type": "food", "kind": "pomme", "sell": 0},
+	"croissant": {"name": "Croissant de Basile", "type": "food", "kind": "croissant", "sell": 0},
+	"pain": {"name": "Petit pain", "type": "food", "kind": "pain", "sell": 0},
 	"chicken": {"name": "Poulet en caoutchouc", "type": "object", "kind": "chicken", "sell": 1},
 	"canard": {"name": "Mini canard", "type": "object", "kind": "canard", "sell": 1},
 	"ball": {"name": "Ballon de plage", "type": "object", "kind": "ball", "sell": 2},
@@ -41,7 +44,7 @@ const ITEMS := {
 }
 
 ## Ordre d'affichage dans l'inventaire
-const ORDER := ["photo", "cle", "cuillere", "chaussette", "planche", "carnet", "cle_chambre", "poignee", "bouton", "corde", "miroir", "cle_vide", "papier_bleu", "roue_a", "roue_b", "roue_c", "roue_mardi", "axe", "mot_juste", "slip", "dore", "arcenciel", "sardine", "botte", "algue", "glace", "ramen", "bonbon", "onigiri", "coconut", "chicken", "canard", "ball"]
+const ORDER := ["photo", "cle", "cuillere", "chaussette", "planche", "carnet", "cle_chambre", "poignee", "bouton", "corde", "miroir", "cle_vide", "papier_bleu", "roue_a", "roue_b", "roue_c", "roue_mardi", "axe", "mot_juste", "slip", "dore", "arcenciel", "sardine", "botte", "algue", "glace", "ramen", "bonbon", "pomme", "croissant", "pain", "onigiri", "coconut", "chicken", "canard", "ball"]
 
 
 ## L'id d'inventaire d'un objet physique (même nom que son "kind").

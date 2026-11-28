@@ -10,6 +10,7 @@ const Fx := preload("res://scripts/fx.gd")
 const Save := preload("res://scripts/save.gd")
 const Characters := preload("res://scripts/characters.gd")
 const VB := preload("res://scripts/village_build.gd")
+const Deco := preload("res://scripts/deco.gd")
 const Island := preload("res://scripts/island.gd")
 const Bells := preload("res://scripts/bells.gd")
 
@@ -114,7 +115,8 @@ func _ground() -> void:
 		b.collider(Vector3(2.0, 10.0, 90.0), Vector3(sx * 33.0, 4.0, -2.0))
 	b.collider(Vector3(66.0, 10.0, 2.0), Vector3(0, 4.0, -45.0))
 	b.collider(Vector3(66.0, 10.0, 2.0), Vector3(0, 4.0, 41.0))
-	b.build(root, Toon.vertex_color(0.006), "Plateau")
+	b.build(root, Toon.terrain(), "Plateau")   # v47 : sol tacheté
+	_nature()
 	VB.label(root, "BELLOCHE", Vector3(0, 3.4, 36.5), 0.0085, Color(1, 0.95, 0.8), 56, 0.0, 10)
 	VB.label(root, "ville des mille cloches", Vector3(0, 2.7, 36.5), 0.0034, Color(1, 0.95, 0.8), 44, 0.0, 6)
 	VB.label(root, "(silence garanti depuis hier, ou depuis toujours)", Vector3(0, 2.2, 36.5), 0.0022, Color(1, 0.95, 0.8), 40, 0.0, 6)
@@ -123,6 +125,32 @@ func _ground() -> void:
 		pb.cylinder(0.1, 0.12, 3.6, Vector3(sx, 1.8, 36.4), WOODC.darkened(0.2), Basis(), 6)
 	pb.box(Vector3(3.6, 0.2, 0.2), Vector3(0, 3.7, 36.4), WOODC, false)
 	pb.build(root, Toon.vertex_color(0.006), "Portique")
+
+
+## v47 : herbe, fleurs, buissons et cailloux, rochers sur le bord du plateau, nuages
+## sous le village et îlots flottants à l'horizon.
+func _nature() -> void:
+	var spots := [[Vector2(-24, 5), 5.0], [Vector2(24, 6), 5.0], [Vector2(-24, -22), 5.0], [Vector2(24, -22), 5.0],
+		[Vector2(-14, 6), 4.5], [Vector2(13, 22), 4.0], [Vector2(0, 2), 6.5], [Vector2(0, -8), 5.0],
+		[Vector2(17, 20), 1.5], [Vector2(-12, 17), 1.5], [Vector2(6.5, 3), 1.5], [Vector2(-11, 10), 2.0], [Vector2(13, 19.5), 2.0],
+		[Vector2(-18, 14), 3.0], [Vector2(-22, 22), 3.0], [Vector2(-15, 28), 3.0], [Vector2(-26, 34), 3.0], [Vector2(26, 30), 3.0],
+		[Vector2(-10, 36), 3.0], [Vector2(22, 10), 3.0], [Vector2(-28, -6), 3.0]]
+	var on_path := func(x: float, z: float, m: float) -> bool:
+		return (absf(x) < 1.6 + m and z > -31.0 and z < 40.0) or (absf(x) < 15.2 + m and absf(z - 20.0) < 1.6 + m) or (absf(x) < 7.2 + m and absf(z - 3.0) < 7.2 + m) or (absf(x) < 3.6 and z < -4.4 and z > -11.6)
+	var grass_ok := func(x: float, z: float) -> bool:
+		return not on_path.call(x, z, 0.0)
+	var deco_ok := func(x: float, z: float) -> bool:
+		if on_path.call(x, z, 0.8):
+			return false
+		for sp in spots:
+			if Vector2(x, z).distance_to(sp[0]) < float(sp[1]):
+				return false
+		return true
+	Deco.meadow(root, Rect2(-31.0, -43.0, 62.0, 82.0), 0.0, 6500, grass_ok, 91, Color(0.25, 0.5, 0.22), Color(0.6, 0.84, 0.42))
+	Deco.scatter(root, Rect2(-31.0, -43.0, 62.0, 82.0), 0.0, {"flower": 140, "bush": 18, "rock": 16}, deco_ok, 92)
+	Deco.rim_rocks(root, Rect2(-32.0, -44.0, 64.0, 84.0), 0.0, 93, Color(0.6, 0.56, 0.52))
+	Deco.cloud_ring(root, 48.0, 120.0, -24.0, -10.0, 30, 94, Color(1, 1, 1), Vector2(7.0, 12.0))
+	Deco.islets(root, 140.0, 230.0, -20.0, 25.0, 8, 95)
 
 
 func _tower() -> void:

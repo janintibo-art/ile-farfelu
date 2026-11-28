@@ -21,6 +21,7 @@ const Prologue := preload("res://scripts/prologue.gd")
 const Pico := preload("res://scripts/pico.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Grass := preload("res://scripts/grass.gd")
+const Objets := preload("res://scripts/objets.gd")
 const Ambience := preload("res://scripts/ambience.gd")
 const Sfx := preload("res://scripts/sfx.gd")
 const Music := preload("res://scripts/music.gd")
@@ -155,7 +156,14 @@ func _ready() -> void:
 	Grass.build(self, [
 		[Island.HOUSE_POS, 8.0], [Island.SHOP_POS, 7.0], [Island.GATE_POS, 6.0],
 		[Island.SPAWN, 3.5], [Island.pier_base(), 6.0],
+		[Vector2(7.6, 15.5), 2.2], [Vector2(11.4, 15.5), 2.2],   # v47 : la piste de bowling
 	])
+	# v47 : les objets avec lesquels on joue (tiroirs, lampes, jarres, quilles, ricochets...)
+	await _stage("Chargement : les objets…")
+	var objets := Objets.new()
+	objets.name = "Objets"
+	add_child(objets)
+	objets.setup(self, player, house, village)
 	var sfx := Sfx.new()
 	sfx.name = "Sfx"
 	add_child(sfx)

@@ -8,7 +8,7 @@ const Grabbable := preload("res://scripts/grabbable.gd")
 const Island := preload("res://scripts/island.gd")
 
 const INK := Color(0.13, 0.08, 0.17)
-const FOODS := ["glace", "ramen", "bonbon"]
+const FOODS := ["glace", "ramen", "bonbon", "pomme", "croissant", "pain"]
 const FISH_KINDS := ["sardine", "arcenciel", "dore", "botte", "algue", "slip"]
 
 
@@ -266,6 +266,70 @@ static func paint(b: Builder, kind: String, xf := Transform3D()) -> void:
 			b.cylinder(0.02, 0.012, 0.07, o + bs * Vector3(0, 0, -0.16), Color(0.4, 0.62, 1.0), bs * Basis(Vector3.RIGHT, PI * 0.5), 8)
 		"orbe_1", "orbe_2", "orbe_3", "orbe_4":
 			_orb(b, kind, o, bs)
+		# --- v47 : nouveaux objets -----------------------------------------------------------
+		"pomme":
+			b.sphere(0.062, o, Color(0.9, 0.18, 0.2), Vector3(1.0, 0.92, 1.0), bs, 10)
+			b.sphere(0.02, o + bs * Vector3(-0.022, 0.025, -0.03), Color(1.0, 0.6, 0.55), Vector3(1, 1, 0.4), bs, 6)
+			b.cylinder(0.005, 0.006, 0.035, o + bs * Vector3(0, 0.065, 0), Color(0.4, 0.28, 0.15), bs, 4)
+			b.sphere(0.02, o + bs * Vector3(0.018, 0.07, 0), Color(0.35, 0.7, 0.3), Vector3(1.4, 0.3, 0.7), bs * Basis(Vector3.BACK, 0.4), 6)
+		"croissant":
+			var gold := Color(0.93, 0.66, 0.3)
+			for k in 5:
+				var a := -1.15 + k * 0.575
+				var r: float = [0.022, 0.031, 0.038, 0.031, 0.022][k]
+				b.sphere(r, o + bs * Vector3(sin(a) * 0.065, 0.0, -cos(a) * 0.04 + 0.02), gold.darkened(0.08 * (k % 2)), Vector3(1.0, 0.85, 1.1), bs * Basis(Vector3.UP, -a), 8)
+		"pain":
+			b.sphere(0.09, o, Color(0.85, 0.58, 0.28), Vector3(1.4, 0.7, 0.9), bs, 10)
+			for k in 3:
+				b.box(Vector3(0.012, 0.01, 0.07), o + bs * Vector3(-0.06 + k * 0.06, 0.06, 0), Color(0.98, 0.85, 0.6), false, bs * Basis(Vector3.UP, 0.5))
+		"tasse":
+			var cc := Color(0.97, 0.97, 1.0)
+			b.cylinder(0.045, 0.036, 0.08, o, cc, bs, 12)
+			b.cylinder(0.046, 0.046, 0.016, o + bs * Vector3(0, 0.022, 0), Color(0.95, 0.45, 0.55), bs, 12)
+			b.cylinder(0.038, 0.038, 0.005, o + bs * Vector3(0, 0.035, 0), Color(0.6, 0.4, 0.25), bs, 10)
+			b.torus(0.008, 0.026, o + bs * Vector3(0.05, 0.0, 0), cc, bs * Basis(Vector3.RIGHT, PI * 0.5))
+		"theiere":
+			var tc := Color(0.75, 0.88, 1.0)
+			b.sphere(0.08, o, tc, Vector3(1.0, 0.82, 1.0), bs, 12)
+			b.cylinder(0.04, 0.05, 0.025, o + bs * Vector3(0, 0.065, 0), tc.darkened(0.1), bs, 10)
+			b.sphere(0.018, o + bs * Vector3(0, 0.085, 0), Color(0.95, 0.8, 0.3), Vector3.ONE, bs, 6)
+			b.cylinder(0.012, 0.02, 0.1, o + bs * Vector3(0.095, 0.02, 0), tc, bs * Basis(Vector3.BACK, -0.9), 6)
+			b.torus(0.01, 0.04, o + bs * Vector3(-0.085, 0.01, 0), tc.darkened(0.1), bs * Basis(Vector3.RIGHT, PI * 0.5))
+			b.cylinder(0.081, 0.081, 0.02, o + bs * Vector3(0, -0.01, 0), Color(1.0, 0.6, 0.7), bs, 12)
+		"coussin":
+			var pc := Color(0.72, 0.8, 1.0)
+			b.box(Vector3(0.34, 0.09, 0.34), o, pc, false, bs)
+			for sx in [-1.0, 1.0]:
+				for sz in [-1.0, 1.0]:
+					b.sphere(0.045, o + bs * Vector3(sx * 0.16, 0, sz * 0.16), pc.darkened(0.05), Vector3(1, 0.8, 1), bs, 6)
+			b.sphere(0.13, o, pc.lightened(0.05), Vector3(1.25, 0.42, 1.25), bs, 10)
+			b.sphere(0.018, o + bs * Vector3(0, 0.055, 0), Color(1.0, 0.95, 0.6), Vector3(1, 0.6, 1), bs, 6)
+		"caillou":
+			b.sphere(0.065, o, Color(0.6, 0.6, 0.64), Vector3(1.0, 0.36, 0.8), bs, 10)
+			b.sphere(0.03, o + bs * Vector3(0.02, 0.012, 0.01), Color(0.7, 0.7, 0.74), Vector3(1.0, 0.3, 0.8), bs, 6)
+		"quille":
+			var white := Color(0.98, 0.97, 0.95)
+			b.cylinder(0.04, 0.05, 0.04, o + bs * Vector3(0, -0.14, 0), white, bs, 10)
+			b.sphere(0.06, o + bs * Vector3(0, -0.07, 0), white, Vector3(1.0, 1.3, 1.0), bs, 10)
+			b.cylinder(0.026, 0.045, 0.12, o + bs * Vector3(0, 0.05, 0), white, bs, 10)
+			b.cylinder(0.031, 0.031, 0.025, o + bs * Vector3(0, 0.06, 0), Color(0.9, 0.2, 0.25), bs, 10)
+			b.cylinder(0.029, 0.029, 0.012, o + bs * Vector3(0, 0.09, 0), Color(0.9, 0.2, 0.25), bs, 10)
+			b.sphere(0.036, o + bs * Vector3(0, 0.135, 0), white, Vector3.ONE, bs, 10)
+		"boule":
+			b.sphere(0.13, o, Color(0.3, 0.25, 0.65), Vector3.ONE, bs, 16)
+			b.sphere(0.06, o + bs * Vector3(0.05, 0.06, 0.06), Color(0.55, 0.45, 0.95), Vector3(1, 0.5, 1), bs, 8)
+			for k in 3:
+				b.sphere(0.018, o + bs * Vector3(-0.03 + k * 0.03, 0.12 - (k % 2) * 0.012, -0.04), Color(0.08, 0.06, 0.12), Vector3(1, 0.5, 1), bs, 6)
+		"boule_neige":
+			b.sphere(0.08, o, Color(0.97, 0.98, 1.0), Vector3.ONE, bs, 10)
+			b.sphere(0.04, o + bs * Vector3(0.03, 0.04, 0.02), Color(1, 1, 1), Vector3.ONE, bs, 6)
+		"clochette":
+			var brass := Color(0.95, 0.75, 0.3)
+			b.cylinder(0.012, 0.014, 0.12, o + bs * Vector3(0, 0.1, 0), Color(0.55, 0.35, 0.22), bs, 6)
+			b.sphere(0.02, o + bs * Vector3(0, 0.165, 0), Color(0.55, 0.35, 0.22), Vector3.ONE, bs, 6)
+			b.cylinder(0.025, 0.06, 0.08, o + bs * Vector3(0, 0.0, 0), brass, bs, 12)
+			b.torus(0.05, 0.065, o + bs * Vector3(0, -0.04, 0), brass.darkened(0.15), bs)
+			b.sphere(0.015, o + bs * Vector3(0, -0.045, 0), Color(0.4, 0.4, 0.45), Vector3.ONE, bs, 6)
 		"bonbon":
 			b.sphere(0.07, o, Color(1.0, 0.5, 0.8), Vector3.ONE, bs, 12)
 			b.torus(0.05, 0.072, o, Color.WHITE, bs * Basis(Vector3.FORWARD, 0.5))
@@ -422,6 +486,91 @@ static func make(world: Node3D, kind: String, pos: Vector3) -> RigidBody3D:
 			shape = sh
 			rb.radius = 0.12
 			rb.mass = 0.3
+		"pomme":
+			var sh := SphereShape3D.new()
+			sh.radius = 0.062
+			shape = sh
+			rb.radius = 0.08
+			rb.mass = 0.12
+			rb.impact = "wood"
+		"croissant":
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.16, 0.06, 0.1)
+			shape = sh
+			rb.radius = 0.09
+			rb.mass = 0.06
+		"pain":
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.24, 0.12, 0.16)
+			shape = sh
+			rb.radius = 0.12
+			rb.mass = 0.25
+			rb.impact = "wood"
+		"tasse":
+			var sh := CylinderShape3D.new()
+			sh.radius = 0.046
+			sh.height = 0.08
+			shape = sh
+			rb.radius = 0.07
+			rb.mass = 0.1
+			rb.impact = "tick"
+		"theiere":
+			var sh := SphereShape3D.new()
+			sh.radius = 0.08
+			shape = sh
+			rb.radius = 0.11
+			rb.mass = 0.3
+			rb.impact = "tick"
+			rb.grab_text = "Glouglou"
+		"coussin":
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.36, 0.11, 0.36)
+			shape = sh
+			rb.radius = 0.2
+			rb.mass = 0.15
+			rb.soft = true
+			var pm := PhysicsMaterial.new()
+			pm.bounce = 0.3
+			pm.friction = 0.9
+			rb.physics_material_override = pm
+		"caillou":
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.13, 0.045, 0.1)
+			shape = sh
+			rb.radius = 0.08
+			rb.mass = 0.1
+			rb.skips = true
+			rb.impact = "stone"
+		"quille":
+			var sh := CylinderShape3D.new()
+			sh.radius = 0.05
+			sh.height = 0.32
+			shape = sh
+			rb.radius = 0.1
+			rb.mass = 0.4
+			rb.impact = "wood"
+		"boule":
+			var sh := SphereShape3D.new()
+			sh.radius = 0.13
+			shape = sh
+			rb.radius = 0.15
+			rb.mass = 3.0
+			rb.impact = "stone"
+			rb.grab_text = "Hop !"
+		"boule_neige":
+			var sh := SphereShape3D.new()
+			sh.radius = 0.08
+			shape = sh
+			rb.radius = 0.1
+			rb.mass = 0.12
+			rb.bursts = true
+		"clochette":
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.12, 0.22, 0.12)
+			shape = sh
+			rb.radius = 0.12
+			rb.mass = 0.2
+			rb.rings = true
 		_:
 			var sh := SphereShape3D.new()
 			sh.radius = 0.08

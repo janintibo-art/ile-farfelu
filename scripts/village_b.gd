@@ -10,6 +10,7 @@ const Fx := preload("res://scripts/fx.gd")
 const Save := preload("res://scripts/save.gd")
 const Characters := preload("res://scripts/characters.gd")
 const VB := preload("res://scripts/village_build.gd")
+const Deco := preload("res://scripts/deco.gd")
 const Island := preload("res://scripts/island.gd")
 
 const P := Vector3(0.0, 700.0, 0.0)
@@ -26,6 +27,7 @@ const ORBS := {
 
 var v
 var root: Node3D
+var houses: Array = []         # v47 : pour les heurtoirs de porte (objets.gd)
 var orbs := {}
 var goat: Node3D
 var _busy := false
@@ -102,6 +104,27 @@ func _ground() -> void:
 		rb.cylinder(0.04, 0.05, h, Vector3(x, h * 0.5 - 0.3, z), Color(0.5, 0.65, 0.35), Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12)), 4)
 		rb.sphere(0.1, Vector3(x, h - 0.25, z), Color(0.55, 0.38, 0.25), Vector3(1.0, 2.0, 1.0), Basis(), 5)
 	rb.build(root, Toon.vertex_color(0.0), "Roseaux")
+	_nature()
+
+
+## v47 : nénuphars (certains en fleur) sur l'eau, et un banc de brume à l'horizon
+## qui cache le bout du lac (avant : on voyait l'eau s'arrêter net dans le vide).
+func _nature() -> void:
+	var decks := [Rect2(-1.6, -29.0, 3.2, 66.0), Rect2(-6.0, -6.0, 12.0, 12.0), Rect2(-10.5, 8.5, 10.0, 3.0), Rect2(0.5, 8.5, 10.0, 3.0),
+		Rect2(-10.5, -9.5, 10.0, 3.0), Rect2(0.5, -9.5, 10.0, 3.0), Rect2(2.0, 4.0, 7.0, 3.0), Rect2(-3.5, -28.0, 7.0, 6.0),
+		Rect2(-3.0, 30.0, 6.0, 6.0), Rect2(1.5, 20.5, 6.0, 3.0), Rect2(-7.5, -17.5, 6.0, 3.0), Rect2(1.0, -21.5, 5.0, 3.0)]
+	var huts := [Vector2(-11.5, 10.0), Vector2(11.5, 10.0), Vector2(-11.5, -8.0), Vector2(11.5, -8.0), Vector2(0.0, -50.0)]
+	var free := func(x: float, z: float) -> bool:
+		for r in decks:
+			if r.grow(0.9).has_point(Vector2(x, z)):
+				return false
+		for i in huts.size():
+			if Vector2(x, z).distance_to(huts[i]) < (4.0 if i < 4 else 12.5):
+				return false
+		return true
+	Deco.scatter(root, Rect2(-42.0, -48.0, 84.0, 90.0), -0.27, {"lily": 150}, free, 81, [Color(1.0, 0.7, 0.85)])
+	Deco.cloud_ring(root, 62.0, 105.0, -3.0, 3.0, 30, 82, Color(0.86, 0.88, 0.95), Vector2(7.0, 12.0))
+	Deco.cloud_ring(root, 110.0, 160.0, 2.0, 14.0, 16, 83, Color(0.9, 0.92, 0.97), Vector2(10.0, 16.0))
 
 
 func _walks() -> void:
@@ -169,6 +192,7 @@ func _hut(pos: Vector3, yaw: float, w: float, d: float, h: float, wall: Color, r
 	for sx in [-1.0, 1.0]:
 		b.box(Vector3(0.7, 0.7, 0.1), Vector3(sx * w * 0.32, h * 0.6, d * 0.5 + 0.02), Color(1.0, 0.95, 0.7), false)
 	b.build(n, Toon.vertex_color(0.008), "Mesh")
+	houses.append({"node": n, "d": d, "title": title})
 	VB.label(n, title, Vector3(0, h + 0.2, d * 0.5 + 0.12), 0.0038, Color(1, 0.97, 0.85), 52, 0.0, 10)
 	VB.label(n, sub, Vector3(0, h - 0.4, d * 0.5 + 0.12), 0.0019, Color(1, 0.97, 0.85), 44, 0.0, 6)
 	return n

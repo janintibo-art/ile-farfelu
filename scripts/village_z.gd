@@ -10,6 +10,7 @@ const Fx := preload("res://scripts/fx.gd")
 const Save := preload("res://scripts/save.gd")
 const Characters := preload("res://scripts/characters.gd")
 const VB := preload("res://scripts/village_build.gd")
+const Deco := preload("res://scripts/deco.gd")
 
 const P := Vector3(0.0, 500.0, 0.0)
 const GREFFE := Vector3(14.0, 0.0, -14.0)
@@ -24,6 +25,7 @@ var bridge_labels: Array = []
 var lie_signs: Array = []      # [{label, texts, i, near}]
 var _busy := false
 var _ret := Vector3.ZERO
+var houses: Array = []         # v47 : pour les heurtoirs de porte (objets.gd)
 
 
 func build() -> void:
@@ -71,7 +73,28 @@ func _ground() -> void:
 	for k in 24:
 		var a := float(k) * 2.4
 		b.sphere(0.12, Vector3(sin(a) * (6.0 + k % 5) + (k % 3 - 1) * 6.0, 0.1, 18.0 + cos(a) * 6.0), [Color(1, 0.8, 0.9), Color(1, 0.95, 0.5), Color(0.8, 0.85, 1)][k % 3], Vector3.ONE, Basis(), 5)
-	b.build(root, Toon.vertex_color(0.0), "Sol")
+	b.build(root, Toon.terrain(), "Sol")   # v47 : sol tacheté (avant : un aplat uni)
+	_nature()
+
+
+## v47 : herbe qui ondule, fleurs, champignons, buissons, cailloux ; et autour, une
+## couronne de nuages, une mer de nuages en dessous et des îlots flottants au loin.
+func _nature() -> void:
+	var hspots := [Vector2(-17.0, 15.0), Vector2(17.0, 15.0), Vector2(GREFFE.x, GREFFE.z)]
+	var free := func(x: float, z: float, m: float) -> bool:
+		if absf(x) < 1.6 + m and z > -50.0 and z < 42.0:
+			return false
+		if absf(z) < 2.4 + m:
+			return false
+		for hp in hspots:
+			if Vector2(x, z).distance_to(hp) < 4.2 + m:
+				return false
+		return Vector2(x, z).length() < 88.0
+	Deco.meadow(root, Rect2(-42.0, -56.0, 84.0, 104.0), 0.0, 7000, func(x, z): return free.call(x, z, 0.0), 71, Color(0.24, 0.52, 0.22), Color(0.62, 0.86, 0.4))
+	Deco.scatter(root, Rect2(-68.0, -68.0, 136.0, 128.0), 0.0, {"flower": 170, "mushroom": 30, "bush": 26, "rock": 22}, func(x, z): return free.call(x, z, 0.8), 72)
+	Deco.cloud_ring(root, 90.0, 118.0, -8.0, -1.0, 28, 73, Color(1, 1, 1), Vector2(6.0, 10.0))
+	Deco.cloud_ring(root, 40.0, 170.0, -55.0, -35.0, 22, 74, Color(0.97, 0.98, 1.0), Vector2(10.0, 16.0))
+	Deco.islets(root, 170.0, 260.0, -25.0, 30.0, 9, 75)
 
 
 func _forest() -> void:
@@ -178,6 +201,7 @@ func _house(pos: Vector3, yaw: float, w: float, d: float, h: float, wall: Color,
 	for sx in [-1.0, 1.0]:
 		b.box(Vector3(0.8, 0.8, 0.1), Vector3(sx * w * 0.32, h * 0.6, d * 0.5 + 0.02), Color(0.7, 0.9, 1.0), false)
 	b.build(n, Toon.vertex_color(0.008), "Mesh")
+	houses.append({"node": n, "d": d, "title": title})
 	VB.label(n, title, Vector3(0, h + 0.2, d * 0.5 + 0.12), 0.0042, Color(1, 0.97, 0.85), 52, 0.0, 10)
 	VB.label(n, sub, Vector3(0, h - 0.35, d * 0.5 + 0.12), 0.002, Color(1, 0.97, 0.85), 44, 0.0, 6)
 	return n
