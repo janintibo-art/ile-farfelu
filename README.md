@@ -326,3 +326,9 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
 - **La chanson sans dernière note** (Mélodie, plage sud-ouest) : écouter la chanson et trouver la note qui la ramène « à la maison ».
 - Toutes comptent comme petites histoires dans le Grand Registre.
 - Nouveau fichier : quetes2.gd. Modifiés : characters.gd, village.gd, registre.gd, journal.gd.
+
+## v42 — Le fantôme et les sept clés
+- **Le fantôme qui n'était pas mort** (maison au nord-est) : Gustave, sous son drap, croit hanter sa propre maison. Trois preuves qu'il est vivant : lui tendre un miroir (le miroir fêlé de Barnabé), le chatouiller, lui proposer une crêpe. Le vrai fantôme est... un chat qui ronfle.
+- **Les sept clés inutiles** : sept clés dorées sont cachées sur toute l'île (colline, plages, champs, falaise...). Madame Serrure (près de la maison de départ) a un coffre à sept serrures.
+- Le Registre propose maintenant 26 histoires.
+- Nouveau fichier : quetes3.gd. Modifiés : characters.gd, village.gd, registre.gd, journal.gd.

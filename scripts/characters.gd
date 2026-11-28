@@ -760,3 +760,29 @@ const MELODIE := {
 	"accent": Color(0.6, 0.85, 1.0),
 	"lines": [],
 }
+
+const GUSTAVE := {
+	"name": "Gustave",
+	"skin": Color(0.95, 0.82, 0.72),
+	"hair": Color(0.55, 0.5, 0.45),
+	"hair_style": "messy",
+	"eye": Color(0.3, 0.3, 0.4),
+	"shirt": Color(0.6, 0.6, 0.7),
+	"pants": Color(0.35, 0.35, 0.4),
+	"shoes": Color(0.25, 0.2, 0.2),
+	"accent": Color(0.8, 0.8, 0.95),
+	"lines": [],
+}
+
+const SERRURE := {
+	"name": "Madame Serrure",
+	"skin": Color(0.85, 0.66, 0.52),
+	"hair": Color(0.75, 0.25, 0.2),
+	"hair_style": "buns",
+	"eye": Color(0.35, 0.25, 0.15),
+	"shirt": Color(0.4, 0.4, 0.45),
+	"pants": Color(0.25, 0.22, 0.2),
+	"shoes": Color(0.2, 0.15, 0.1),
+	"accent": Color(0.95, 0.8, 0.3),
+	"lines": [],
+}

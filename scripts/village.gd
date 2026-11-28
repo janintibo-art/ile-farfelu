@@ -45,6 +45,7 @@ const VF := preload("res://scripts/friends.gd")
 const VQ := preload("res://scripts/quetes.gd")
 const VAU := preload("res://scripts/auberge.gd")
 const VQ2 := preload("res://scripts/quetes2.gd")
+const VQ3 := preload("res://scripts/quetes3.gd")
 
 const INK := Color(0.13, 0.08, 0.17)
 const H := Island.VILLAGE_H
@@ -72,6 +73,7 @@ var fr
 var q
 var au
 var q2
+var q3
 var clock
 var maquette
 var phare
@@ -128,6 +130,9 @@ func build(p_world: Node3D, p_player) -> void:
 	q2 = VQ2.new()
 	q2.v = self
 	q2.build()
+	q3 = VQ3.new()
+	q3.v = self
+	q3.build()
 	au = VAU.new()
 	au.v = self
 	au.build()
@@ -633,6 +638,7 @@ func _physics_process(delta: float) -> void:
 	fr.update(delta)
 	au.update(delta)
 	q2.update(delta)
+	q3.update(delta)
 	clock.update()
 	var cam: Vector3 = player.camera.global_position
 	for sp in speakers:
