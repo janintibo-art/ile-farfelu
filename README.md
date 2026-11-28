@@ -332,3 +332,13 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
 - **Les sept clés inutiles** : sept clés dorées sont cachées sur toute l'île (colline, plages, champs, falaise...). Madame Serrure (près de la maison de départ) a un coffre à sept serrures.
 - Le Registre propose maintenant 26 histoires.
 - Nouveau fichier : quetes3.gd. Modifiés : characters.gd, village.gd, registre.gd, journal.gd.
+
+## v43 — L'île qui change (chapitre 7)
+- Port-Biscornu montre l'aventure : une guirlande de fanions de plus au-dessus de la place à chaque chapitre terminé (7 en tout).
+- **Le Journal de Port-Biscornu** (kiosque sur la place) : les gros titres suivent ce que tu as fait ; on peut relire les anciens numéros.
+- Après la fin du Grand Registre, la place change selon la fin :
+  - **Conserver** : une cloche de verre recouvre la fontaine. « Rien ne bouge. Merci. »
+  - **Libérer** : des pages devenues oiseaux tournent au-dessus de la place.
+  - **Continuer l'histoire** : les sept histoires gardées pendent à la guirlande, et un **Registre public** attend sur un lutrin : chacun peut y écrire une ligne.
+- Si on retourne dans le Registre pour une autre fin, la place change aussi.
+- Nouveau fichier : monde.gd. Modifiés : village.gd, journal.gd.

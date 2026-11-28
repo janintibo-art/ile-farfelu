@@ -155,6 +155,8 @@ static func lines(tab: String) -> Array:
 				["door_open", "La porte sans maison : ouverte (sur rien)."],
 				["ch2_done", "L'auberge du Dernier Verre accueille ceux qu'on a aidés (ils arrivent chapitre après chapitre)."],
 				["auberge_fete", "Tout le monde a trinqué à l'auberge."],
+				["ch1_done", "Port-Biscornu : une guirlande de fanions par chapitre terminé, au-dessus de la place."],
+				["public_wrote", "Tu as écrit dans le Registre public de Port-Biscornu."],
 				["ghost_met", "Gustave croit hanter sa propre maison : lui prouver qu'il est vivant (3 preuves)."],
 				["ghost_ok", "Le fantôme qui n'était pas mort : c'était le chat qui ronflait."],
 				["keys_any", "Les sept clés inutiles : elles n'ouvrent rien... (à trouver sur toute l'île)."],
