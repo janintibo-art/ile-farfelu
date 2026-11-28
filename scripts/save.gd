@@ -167,9 +167,33 @@ static func load_game() -> void:
 	equipped = str(cf.get_value("jeu", "equipe", ""))
 
 
+## v46 : on n'écrit pas le fichier à chaque petit changement (ça peut faire « accrocher »
+## l'image sur le casque) : on attend 1 seconde et on écrit une seule fois.
+## flush() écrit tout de suite (fermeture, mise en pause du casque).
+static var _dirty := false
+static var _timer_on := false
+
+
 static func save_game() -> void:
 	if not active:
 		return
+	_dirty = true
+	if _timer_on:
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		flush()
+		return
+	_timer_on = true
+	tree.create_timer(1.0, true).timeout.connect(func():
+		_timer_on = false
+		flush())
+
+
+static func flush() -> void:
+	if not active or not _dirty:
+		return
+	_dirty = false
 	var cf := ConfigFile.new()
 	cf.set_value("jeu", "coquillages", shells)
 	cf.set_value("jeu", "chapeaux", hats)

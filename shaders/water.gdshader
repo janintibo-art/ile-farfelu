@@ -55,9 +55,13 @@ void fragment() {
 	float lagoon = smoothstep(-1.0, -0.1, hg);
 	vec3 c = mix(deep_color.rgb, shallow_color.rgb, near);
 	c = mix(c, lagoon_color.rgb, lagoon * 0.6);
-	// Reflets qui dansent, surtout dans l'eau peu profonde
-	float cl = cells(wpos.xz * 0.35);
-	c += vec3(0.25, 0.3, 0.25) * smoothstep(0.08, 0.0, abs(cl - 0.55)) * (0.25 + near * 0.6);
+	// Reflets qui dansent, surtout dans l'eau peu profonde.
+	// v46 : seulement près de soi (au loin on ne les voit plus, et c'est le calcul le plus cher)
+	float cfade = 1.0 - smoothstep(30.0, 45.0, length(wpos - CAMERA_POSITION_WORLD));
+	if (cfade > 0.0) {
+		float cl = cells(wpos.xz * 0.35);
+		c += vec3(0.25, 0.3, 0.25) * smoothstep(0.08, 0.0, abs(cl - 0.55)) * (0.25 + near * 0.6) * cfade;
+	}
 	// Écume : des lignes qui suivent le rivage et avancent vers la plage
 	float wobble = sin(wpos.x * 0.35 + TIME * 0.7) * 0.15 + cos(wpos.z * 0.3 + TIME * 0.5) * 0.15;
 	float ring = fract((hg + wobble) * 0.55 - TIME * 0.12);

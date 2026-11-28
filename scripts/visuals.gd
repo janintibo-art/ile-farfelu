@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 	if area == "island" and player.in_dungeon:
 		area = "dungeon"
 	var key := area
-	if area == "island" and Island.height(p.x, p.z) < 1.3:
+	if area == "island" and Island.height_fast(p.x, p.z) < 1.3:
 		key = ""   # pas de pollen sur la plage
 	if key != _area:
 		_area = key
@@ -80,11 +80,16 @@ func _process(delta: float) -> void:
 	# Étalonnage doux
 	var g: Array = GRADE.get(area, GRADE["island"])
 	var k := clampf(delta * 1.5, 0.0, 1.0)
+	var changed := false
 	for i in 3:
-		_grade[i] = lerpf(_grade[i], g[i], k)
-	env.adjustment_saturation = _grade[0]
-	env.adjustment_contrast = _grade[1]
-	env.adjustment_brightness = _grade[2]
+		if absf(_grade[i] - g[i]) > 0.0005:
+			_grade[i] = lerpf(_grade[i], g[i], k)
+			changed = true
+	# v46 : on ne touche à l'environnement (coûteux) que pendant les transitions
+	if changed:
+		env.adjustment_saturation = _grade[0]
+		env.adjustment_contrast = _grade[1]
+		env.adjustment_brightness = _grade[2]
 
 
 func _apply_particles(key: String) -> void:

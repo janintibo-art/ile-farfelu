@@ -91,8 +91,10 @@ func _process(delta: float) -> void:
 		area = area_of(player.global_position.y)
 	if reverb and REVERB.has(area):
 		var r: Array = REVERB[area]
-		reverb.wet = lerpf(reverb.wet, r[0], clampf(delta * 1.5, 0.0, 1.0))
-		reverb.room_size = lerpf(reverb.room_size, r[1], clampf(delta * 1.5, 0.0, 1.0))
+		# v46 : seulement pendant les transitions d'un lieu à l'autre
+		if absf(reverb.wet - r[0]) > 0.002 or absf(reverb.room_size - r[1]) > 0.002:
+			reverb.wet = lerpf(reverb.wet, r[0], clampf(delta * 1.5, 0.0, 1.0))
+			reverb.room_size = lerpf(reverb.room_size, r[1], clampf(delta * 1.5, 0.0, 1.0))
 
 
 func _play(kind: String, vol := 0.0, freq := 440.0, pitch := 1.0) -> void:
@@ -110,7 +112,7 @@ func _play(kind: String, vol := 0.0, freq := 440.0, pitch := 1.0) -> void:
 func surface(pos: Vector3) -> String:
 	match area_of(pos.y):
 		"island":
-			var h := Island.height(pos.x, pos.z)
+			var h := Island.height_fast(pos.x, pos.z)
 			if pos.y - h > 0.35:
 				return "wood"
 			if Vector2(pos.x, pos.z).distance_to(SQUARE) < 14.0:

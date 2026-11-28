@@ -355,3 +355,26 @@ Après la fin du Grand Registre, l'île elle-même change de chemins :
 - **Libérer** : un sentier de fleurs sauvages monte vers la colline, où Lina a laissé son dernier dessin sur un chevalet.
 - **Conserver** : le chemin ne verra jamais le jour. Une vitre le barre : « Chemin non prévu par la version officielle ».
 - Modifiés : monde.gd.
+
+## v46 — Optimisation et fluidité
+Grande passe de performances (mesures faites sur PC en configuration « Quest » : sans ombres, persos et décor de fin de partie) :
+
+| Vue | Appels de dessin avant → après | Triangles avant → après |
+|---|---|---|
+| Point de départ | 736 → 183 | 890 000 → 383 000 |
+| Place de Port-Biscornu | 278 → 157 | 464 000 → 286 000 |
+| Auberge | 272 → 217 | 452 000 → 304 000 |
+| Virevolte | 140 → 77 | 85 000 → 64 000 |
+| Château | 198 → 76 | 124 000 → 61 000 |
+
+- **Niveaux de détail des persos** (nouveau `lod.gd`) : de près (< 12 m) ils sont animés avec leur contour ; plus loin (12–45 m) ils sont fusionnés en un seul dessin sans contour ; au-delà de 45 m, ou dans une zone cachée, ils ne sont plus dessinés ni animés. Une bulle de dialogue reste toujours visible.
+- **Mise en veille** : les habitants ne tournent la tête qu'à moins de 10 m, les animaux et promeneurs ne bougent qu'à moins de 40 m. Scripts appelés à chaque image : 174 → 70.
+- **Distances d'affichage** automatiques pour les petits objets et les textes (un caillou de 30 cm n'est plus dessiné à 60 m), et contour noir supprimé là où il ferait moins d'un pixel.
+- **Sol de l'île** : calculé une seule fois puis gardé en cache (`user://cache/relief.bin`), et allégé sous la mer (invisible, l'eau est opaque). Chargement de l'île : ~1 s → 0,12 s (après le premier lancement).
+- **Herbe** découpée en carrés de 16 m dessinés seulement à moins de ~45 m. Palmiers en 4 morceaux.
+- **Donjon des Boulettes** : n'est plus dessiné (avec ses 23 torches) quand on n'y est pas.
+- **Boutons et habitants** : seuls ceux qui sont proches sont testés à chaque image.
+- **Sauvegarde** regroupée (au plus une écriture par seconde, et toujours à la fermeture / mise en pause du casque) : plus d'à-coups.
+- **Mer** : les reflets animés ne sont calculés que près de soi.
+- Hors casque (PC, téléphone) : l'image est calée sur l'écran (V-Sync), le téléphone chauffe moins.
+- Nouveau fichier : lod.gd. Modifiés : main.gd, player.gd, chibi.gd, talker.gd, animal.gd, npc.gd, village.gd, village_x.gd, island.gd, grass.gd, decor.gd, shells.gd, save.gd, visuals.gd, sfx.gd, ambience.gd, shaders/water.gdshader.

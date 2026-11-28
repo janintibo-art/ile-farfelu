@@ -27,6 +27,7 @@ const Music := preload("res://scripts/music.gd")
 const Visuals := preload("res://scripts/visuals.gd")
 const Title := preload("res://scripts/title.gd")
 const Village := preload("res://scripts/village.gd")
+const Lod := preload("res://scripts/lod.gd")
 const SKY_SHADER := preload("res://shaders/sky.gdshader")
 
 var vr := false
@@ -105,6 +106,7 @@ func _ready() -> void:
 	dungeon.name = "Dungeon"
 	add_child(dungeon)
 	dungeon.build(self, player)
+	dungeon.visible = false   # v46 : on ne dessine le donjon (et ses 23 torches) que quand on y est
 	player.gate = gate
 	player.dungeon = dungeon
 	player.main = self
@@ -170,6 +172,11 @@ func _ready() -> void:
 	vis.name = "Visuals"
 	add_child(vis)
 	vis.setup(env, player)
+	# v46 : niveaux de détail (persos, animaux, distances d'affichage)
+	var lod := Lod.new()
+	lod.name = "Lod"
+	add_child(lod)
+	lod.setup(player)
 	player.refresh_sword()
 	await _stage("C'est prêt !")
 	_load_done()
@@ -252,6 +259,8 @@ func _start_xr() -> bool:
 		print("Île Farfelue : casque VR détecté")
 		return true
 	print("Île Farfelue : pas de casque, mode PC")
+	# v46 : hors casque (PC, téléphone), on cale l'image sur l'écran : pas de calcul inutile
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED)
 	return false
 
 
@@ -314,8 +323,9 @@ func _environment() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		Save.save_game()
+		Save.flush()
 
 
 ## Ambiance sombre et violette dans le donjon, soleil éteint.

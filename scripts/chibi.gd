@@ -9,6 +9,7 @@ const Hats := preload("res://scripts/hats.gd")
 const Save := preload("res://scripts/save.gd")
 const Sfx := preload("res://scripts/sfx.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Lod := preload("res://scripts/lod.gd")
 
 const HEAD_C := Vector3(0.0, 0.29, 0.0)   # centre de la tête, relatif au cou
 const OUTLINE := 0.011
@@ -32,10 +33,20 @@ var big_head := false
 var body_scale := 1.0     # Nina est plus petite que les autres
 var arm_r_offset := 0.0   # pour faire des gestes (guitare, check...)
 
+## v46 : niveau de détail (réglé par lod.gd) : 0 = proche (animé, contour),
+## 1 = moyen (un seul maillage fusionné, sans contour), 2 = loin (caché).
+var lod := 0
+var lod_mesh: MeshInstance3D
+var _blob: MeshInstance3D
+
 var _phase := 0.0
 var _t := 0.0
 var _blink := 2.0
 var _bubble_left := 0.0
+
+
+func _ready() -> void:
+	Lod.add_chibi(self)
 
 
 func setup(d: Dictionary) -> void:
@@ -44,6 +55,9 @@ func setup(d: Dictionary) -> void:
 		remove_child(c)
 		c.queue_free()
 	hat_node = null
+	lod_mesh = null
+	_blob = null
+	lod = 0
 	_build()
 
 
@@ -53,6 +67,7 @@ func say(txt: String, duration := 3.5) -> void:
 	bubble.text = txt
 	bubble.visible = true
 	_bubble_left = duration
+	set_process(true)
 	Sfx.talk(self, txt)
 
 
@@ -64,6 +79,7 @@ func set_bubble_style(pixel: float, width: float, height: float) -> void:
 
 ## Reconstruit le chapeau (lu dans la sauvegarde, lié au nom du perso).
 func refresh_hat() -> void:
+	_drop_lod_mesh()
 	if hat_node:
 		head.remove_child(hat_node)
 		hat_node.queue_free()
@@ -78,6 +94,9 @@ func refresh_hat() -> void:
 	var top_y := 0.36 if def["hair_style"] == "spiky" else 0.33
 	Hats.add(hb, id, HEAD_C + Vector3(0, top_y, 0.02))
 	hb.build(hat_node, Toon.vertex_color(OUTLINE), "HatMesh")
+	if lod == 1:
+		_make_lod_mesh()
+		lod_mesh.visible = true
 
 
 func set_targeted(on: bool) -> void:
@@ -100,7 +119,7 @@ func _build() -> void:
 	add_child(body_root)
 	body_scale = float(def.get("scale", 1.0))
 	body_root.scale = Vector3.ONE * body_scale
-	Fx.blob(self, 0.85 * body_scale)
+	_blob = Fx.blob(self, 0.85 * body_scale)
 
 	# Jambes
 	leg_l = _leg(-0.09, mat)
@@ -232,6 +251,8 @@ func _build() -> void:
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.38
 	tm.outer_radius = 0.46
+	tm.rings = 32
+	tm.ring_segments = 6
 	ring.mesh = tm
 	ring.material_override = Toon.unlit(Color(1.0, 0.9, 0.25))
 	ring.position = Vector3(0, 0.03, 0)
@@ -431,8 +452,65 @@ func _hair(b: Builder) -> void:
 
 # ---------------------------------------------------------------------------
 
+## Change de niveau de détail (appelé par lod.gd).
+func set_lod(level: int) -> void:
+	if level == lod or body_root == null:
+		return
+	if level == 1 and lod_mesh == null:
+		_make_lod_mesh()
+	lod = level
+	body_root.visible = level == 0
+	if lod_mesh:
+		lod_mesh.visible = level == 1
+	if _blob:
+		_blob.visible = level < 2
+	set_process(level == 0 or _bubble_left > 0.0)
+
+
+func _drop_lod_mesh() -> void:
+	if lod_mesh:
+		lod_mesh.queue_free()
+		lod_mesh = null
+
+
+## Fusionne tous les morceaux du perso (dans leur pose actuelle) en un seul maillage.
+func _make_lod_mesh() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inv := global_transform.affine_inverse() if is_inside_tree() else Transform3D()
+	var any := false
+	var stack: Array = body_root.get_children()
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is Node3D and not n.visible:
+			continue
+		if n is MeshInstance3D and n.mesh:
+			var xf: Transform3D = inv * n.global_transform if is_inside_tree() else n.transform
+			for s in n.mesh.get_surface_count():
+				st.append_from(n.mesh, s, xf)
+				any = true
+		for c in n.get_children():
+			stack.append(c)
+	lod_mesh = MeshInstance3D.new()
+	lod_mesh.name = "LodMesh"
+	if any:
+		lod_mesh.mesh = st.commit()
+	lod_mesh.material_override = Toon.vertex_color()
+	lod_mesh.visible = false
+	add_child(lod_mesh)
+
+
 func _process(delta: float) -> void:
 	if body_root == null:
+		return
+	if _bubble_left > 0.0:
+		_bubble_left -= delta
+		if _bubble_left <= 0.0:
+			bubble.visible = false
+	if lod != 0:
+		# loin : pas d'animation (seule la bulle compte)
+		if _bubble_left <= 0.0:
+			set_process(false)
 		return
 	_t += delta
 	_phase += delta * (3.0 + 9.0 * walk)
@@ -462,8 +540,3 @@ func _process(delta: float) -> void:
 
 	if ring.visible:
 		ring.rotation.y += delta * 2.5
-
-	if _bubble_left > 0.0:
-		_bubble_left -= delta
-		if _bubble_left <= 0.0:
-			bubble.visible = false

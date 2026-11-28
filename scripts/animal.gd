@@ -5,6 +5,7 @@ extends Node3D
 const Island := preload("res://scripts/island.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Bells := preload("res://scripts/bells.gd")
+const Lod := preload("res://scripts/lod.gd")
 
 var kind := ""
 var voice := ""              # son du cri (voir bells.gd)
@@ -45,17 +46,18 @@ var _fly_total := 1.0
 
 
 func _ready() -> void:
+	Lod.add_animal(self)
 	_t = randf() * 10.0
 	_yaw = rotation.y
 	_snap()
 
 
 func _snap() -> void:
-	global_position.y = Island.height(global_position.x, global_position.z) + _hop + y_off
+	global_position.y = Island.height_fast(global_position.x, global_position.z) + _hop + y_off
 
 
 func _free_spot(p: Vector2) -> bool:
-	var h := Island.height(p.x, p.y)
+	var h := Island.height_fast(p.x, p.y)
 	if h < min_h or h > max_h:
 		return false
 	for a in avoid:

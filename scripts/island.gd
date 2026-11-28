@@ -29,6 +29,16 @@ const SIZE := 200.0
 const RES := 300
 
 static var _noise: FastNoiseLite
+static var _grid := PackedFloat32Array()   # v46 : hauteurs du maillage (lecture rapide)
+static var _gn := 0
+static var _gstep := 1.0
+static var _shore_bytes := PackedByteArray()
+
+const UNDER := -0.6          # en dessous : invisible sous l'eau opaque
+const BLOCK := 4             # taille des gros carreaux sous l'eau (en petits carreaux)
+const CACHE_PATH := "user://cache/relief.bin"
+const CACHE_VERSION := 1     # à augmenter si on change la façon de construire le maillage
+const SHORE_N := 192
 
 
 static func noise() -> FastNoiseLite:
@@ -69,6 +79,30 @@ static func height(x: float, z: float) -> float:
 	if dc < 4.2:
 		h = minf(h, lerpf(-0.9, h, smoothstep(1.0, 4.0, dc)))
 	return h
+
+
+## v46 : hauteur lue dans le maillage déjà calculé (10 fois plus rapide, et pile sur
+## le sol dessiné). Sert aux choses qui bougent (animaux, sons...). Les placements
+## au chargement gardent height() pour ne pas déplacer le décor.
+static func height_fast(x: float, z: float) -> float:
+	if _grid.is_empty():
+		return height(x, z)
+	var fx := (x + SIZE * 0.5) / _gstep
+	var fz := (z + SIZE * 0.5) / _gstep
+	if fx < 0.0 or fz < 0.0 or fx >= RES or fz >= RES:
+		return height(x, z)
+	var i := int(fx)
+	var j := int(fz)
+	var u := fx - i
+	var w := fz - j
+	var a := j * _gn + i
+	var ha: float = _grid[a]
+	var hb: float = _grid[a + 1]
+	var hc: float = _grid[a + _gn]
+	var hd: float = _grid[a + _gn + 1]
+	if u + w <= 1.0:
+		return ha + (hb - ha) * u + (hc - ha) * w
+	return hd + (hc - hd) * (1.0 - u) + (hb - hd) * (1.0 - w)
 
 
 ## Distance "elliptique" au centre du village (1.0 = bord de la plate-forme).
@@ -193,33 +227,25 @@ static func _color(h: float, x: float, z: float) -> Color:
 	return c
 
 
+## v46 : le relief est calculé une seule fois, puis gardé dans un fichier cache
+## (user://cache/relief.bin). Les parties sous la mer (invisibles, l'eau est opaque)
+## sont dessinées en gros carreaux au lieu de petits : 3 fois moins de triangles.
 func build() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var step := SIZE / RES
-	var half := SIZE * 0.5
-	for j in RES + 1:
-		for i in RES + 1:
-			var x := -half + i * step
-			var z := -half + j * step
-			var h := height(x, z)
-			st.set_color(_color(h, x, z))
-			st.add_vertex(Vector3(x, h, z))
-	var row := RES + 1
-	for j in RES:
-		for i in RES:
-			var a := j * row + i
-			var b := a + 1
-			var c := a + row
-			var d := c + 1
-			st.add_index(a)
-			st.add_index(b)
-			st.add_index(c)
-			st.add_index(b)
-			st.add_index(d)
-			st.add_index(c)
-	st.generate_normals()
-	var mesh := st.commit()
+	var data := _load_cache()
+	if data.is_empty():
+		data = _generate()
+		_save_cache(data)
+	_grid = data["heights"]
+	_gn = RES + 1
+	_gstep = SIZE / RES
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = data["verts"]
+	arrays[Mesh.ARRAY_NORMAL] = data["normals"]
+	arrays[Mesh.ARRAY_COLOR] = data["colors"]
+	arrays[Mesh.ARRAY_INDEX] = data["index"]
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 	var mi := MeshInstance3D.new()
 	mi.name = "Terrain"
@@ -233,6 +259,7 @@ func build() -> void:
 	var cs := CollisionShape3D.new()
 	cs.shape = mesh.create_trimesh_shape()
 	body.add_child(cs)
+	_shore_bytes = data["shore"]
 
 	# La mer
 	var sea := MeshInstance3D.new()
@@ -244,8 +271,161 @@ func build() -> void:
 	sea.mesh = pm
 	var wm := ShaderMaterial.new()
 	wm.shader = WATER_SHADER
-	wm.set_shader_parameter("shore_map", shore_texture())
+	wm.set_shader_parameter("shore_map", _shore_tex())
 	wm.set_shader_parameter("map_size", SIZE)
 	sea.material_override = wm
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(sea)
+
+
+
+# --- v46 : fabrication du relief (une seule fois) et cache ---------------------------------------
+
+## Empreinte du relief : si height() ou _color() changent un jour, le cache est refait.
+static func _cache_key() -> String:
+	var arr := [CACHE_VERSION, RES, SIZE, SHORE_N]
+	for k in 48:
+		var x := -95.0 + fmod(k * 37.3, 190.0)
+		var z := -95.0 + fmod(k * 53.7, 190.0)
+		var h := height(x, z)
+		arr.append(snappedf(h, 0.0001))
+		arr.append(_color(h, x, z).to_html())
+	return str(arr.hash())
+
+
+func _load_cache() -> Dictionary:
+	if not FileAccess.file_exists(CACHE_PATH):
+		return {}
+	var f := FileAccess.open(CACHE_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var d = f.get_var()
+	f.close()
+	if not (d is Dictionary) or d.get("key", "") != _cache_key():
+		return {}
+	for k in ["verts", "normals", "colors", "index", "heights", "shore"]:
+		if not d.has(k):
+			return {}
+	if d["heights"].size() != (RES + 1) * (RES + 1):
+		return {}
+	return d
+
+
+func _save_cache(d: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute("user://cache")
+	var f := FileAccess.open(CACHE_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	d["key"] = _cache_key()
+	f.store_var(d)
+	f.close()
+
+
+func _generate() -> Dictionary:
+	var n := RES + 1
+	var step := SIZE / RES
+	var half := SIZE * 0.5
+	var heights := PackedFloat32Array()
+	heights.resize(n * n)
+	var colors := PackedColorArray()
+	colors.resize(n * n)
+	for j in n:
+		var z := -half + j * step
+		for i in n:
+			var x := -half + i * step
+			var h := height(x, z)
+			heights[j * n + i] = h
+			colors[j * n + i] = _color(h, x, z)
+	# normales par différences (comme generate_normals, en bien plus rapide)
+	var normals := PackedVector3Array()
+	normals.resize(n * n)
+	for j in n:
+		for i in n:
+			var hl: float = heights[j * n + maxi(i - 1, 0)]
+			var hr: float = heights[j * n + mini(i + 1, n - 1)]
+			var hu: float = heights[maxi(j - 1, 0) * n + i]
+			var hd: float = heights[mini(j + 1, n - 1) * n + i]
+			normals[j * n + i] = Vector3(hl - hr, 2.0 * step, hu - hd).normalized()
+	# Les gros carreaux : ceux dont tout le sol est bien sous l'eau
+	var nb := RES / BLOCK
+	var under := PackedByteArray()
+	under.resize(nb * nb)
+	for bj in nb:
+		for bi in nb:
+			var all_under := 1
+			for j in range(bj * BLOCK, bj * BLOCK + BLOCK + 1):
+				for i in range(bi * BLOCK, bi * BLOCK + BLOCK + 1):
+					if heights[j * n + i] >= UNDER:
+						all_under = 0
+						break
+				if all_under == 0:
+					break
+			under[bj * nb + bi] = all_under
+	var idx := PackedInt32Array()
+	for bj in nb:
+		for bi in nb:
+			var i0 := bi * BLOCK
+			var j0 := bj * BLOCK
+			if under[bj * nb + bi] == 0:
+				for j in range(j0, j0 + BLOCK):
+					for i in range(i0, i0 + BLOCK):
+						var a := j * n + i
+						idx.append_array([a, a + 1, a + n, a + 1, a + n + 1, a + n])
+				continue
+			# éventail autour du centre ; on garde les sommets intermédiaires des bords
+			# voisins d'un carreau fin (pas de fente entre les deux)
+			var c := (j0 + BLOCK / 2) * n + (i0 + BLOCK / 2)
+			var ring := PackedInt32Array()
+			var fine_n := bj == 0 or under[(bj - 1) * nb + bi] == 0
+			var fine_e := bi == nb - 1 or under[bj * nb + bi + 1] == 0
+			var fine_s := bj == nb - 1 or under[(bj + 1) * nb + bi] == 0
+			var fine_w := bi == 0 or under[bj * nb + bi - 1] == 0
+			for k in BLOCK:
+				if k == 0 or fine_n:
+					ring.append(j0 * n + i0 + k)
+			for k in BLOCK:
+				if k == 0 or fine_e:
+					ring.append((j0 + k) * n + i0 + BLOCK)
+			for k in BLOCK:
+				if k == 0 or fine_s:
+					ring.append((j0 + BLOCK) * n + i0 + BLOCK - k)
+			for k in BLOCK:
+				if k == 0 or fine_w:
+					ring.append((j0 + BLOCK - k) * n + i0)
+			for k in ring.size():
+				idx.append_array([c, ring[k], ring[(k + 1) % ring.size()]])
+	# On ne garde que les sommets utilisés
+	var remap := PackedInt32Array()
+	remap.resize(n * n)
+	remap.fill(-1)
+	var verts := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	var col := PackedColorArray()
+	for k in idx.size():
+		var vtx: int = idx[k]
+		if remap[vtx] < 0:
+			remap[vtx] = verts.size()
+			verts.append(Vector3(-half + (vtx % n) * step, heights[vtx], -half + (vtx / n) * step))
+			nrm.append(normals[vtx])
+			col.append(colors[vtx])
+		idx[k] = remap[vtx]
+	# Carte du relief pour la mer (lue dans la grille)
+	_grid = heights
+	_gn = n
+	_gstep = step
+	var shore := PackedByteArray()
+	shore.resize(SHORE_N * SHORE_N)
+	for j in SHORE_N:
+		for k in SHORE_N:
+			var x := (float(k) / float(SHORE_N - 1) - 0.5) * SIZE
+			var z := (float(j) / float(SHORE_N - 1) - 0.5) * SIZE
+			var v := clampf(height_fast(x, z) / 6.0 + 0.5, 0.0, 1.0)
+			shore[j * SHORE_N + k] = int(round(v * 255.0))
+	return {"verts": verts, "normals": nrm, "colors": col, "index": idx, "heights": heights, "shore": shore}
+
+
+static func _shore_tex() -> ImageTexture:
+	if _shore_bytes.size() != SHORE_N * SHORE_N:
+		return shore_texture()
+	var img := Image.create_from_data(SHORE_N, SHORE_N, false, Image.FORMAT_R8, _shore_bytes)
+	return ImageTexture.create_from_image(img)

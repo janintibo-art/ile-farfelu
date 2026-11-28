@@ -6,6 +6,7 @@ const Chibi := preload("res://scripts/chibi.gd")
 const Characters := preload("res://scripts/characters.gd")
 const Island := preload("res://scripts/island.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Lod := preload("res://scripts/lod.gd")
 
 var chibi
 var char_id := 0
@@ -17,6 +18,10 @@ var _wait := 1.0
 var _talk := 3.0
 var _vy := 0.0
 var _was_near := false
+
+
+func _ready() -> void:
+	Lod.add_walker(self)
 
 
 func setup(p_player: Node3D, id: int) -> void:

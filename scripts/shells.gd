@@ -38,11 +38,11 @@ func build(p_player: Node3D) -> void:
 
 	var b := Builder.new()
 	var pink := Color(1.0, 0.72, 0.75)
-	b.sphere(0.13, Vector3(0, 0.03, 0), pink, Vector3(1.0, 0.35, 1.1))
+	b.sphere(0.13, Vector3(0, 0.03, 0), pink, Vector3(1.0, 0.35, 1.1), Basis(), 9)
 	for k in 5:
 		var a := -0.8 + k * 0.4
 		b.box(Vector3(0.02, 0.03, 0.14), Vector3(sin(a) * 0.05, 0.065, cos(a) * 0.05 - 0.02), Color(1.0, 0.92, 0.9), false, Basis(Vector3.UP, a))
-	b.sphere(0.05, Vector3(0, 0.03, 0.12), pink.darkened(0.1), Vector3(1.2, 0.6, 0.8))
+	b.sphere(0.05, Vector3(0, 0.03, 0.12), pink.darkened(0.1), Vector3(1.2, 0.6, 0.8), Basis(), 6)
 
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_3D

@@ -761,6 +761,7 @@ func enter_dungeon() -> void:
 	_vy = 0.0
 	_face_yaw(0.0)
 	_place_origin(true, 0.0)
+	dungeon.visible = true
 	dungeon.on_enter()
 	if main:
 		main.set_dungeon_mood(true)
@@ -769,6 +770,8 @@ func enter_dungeon() -> void:
 
 func exit_dungeon(ko: bool) -> void:
 	in_dungeon = false
+	if dungeon:
+		dungeon.visible = false
 	hearts = MAX_HEARTS
 	effects.erase("speed")
 	if gate:

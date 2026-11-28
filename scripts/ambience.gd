@@ -190,7 +190,7 @@ func _process(delta: float) -> void:
 	var mix: Array = MIX.get(area, [0.0, 0.0, 0.0, 0.0])
 	var target := {"sea": mix[0], "wind": mix[1], "room": mix[2], "crick": mix[3]}
 	if area == "island":
-		var h := Island.height(p.x, p.z)
+		var h := Island.height_fast(p.x, p.z)
 		var d := Vector2(p.x, p.z).length()
 		target["sea"] = clampf(1.0 - (h - 0.2) / 4.0, 0.15, 1.0) * clampf((d - 10.0) / 30.0, 0.25, 1.0)
 		# un peu de grillons à l'intérieur des terres
@@ -215,7 +215,7 @@ func _one_shot(area: String, p: Vector3) -> void:
 	var vol := -8.0
 	match area:
 		"island":
-			if Island.height(p.x, p.z) > 1.5 and not player.in_dungeon:
+			if Island.height_fast(p.x, p.z) > 1.5 and not player.in_dungeon:
 				kind = "bird"
 				lo = 6.0
 				hi = 15.0

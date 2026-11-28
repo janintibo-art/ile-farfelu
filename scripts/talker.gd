@@ -3,12 +3,17 @@ extends CharacterBody3D
 ## joueur du regard et prévient son "propriétaire" quand on lui jette un truc.
 
 const Chibi := preload("res://scripts/chibi.gd")
+const Lod := preload("res://scripts/lod.gd")
 
 var chibi
 var owner_node
 var player: Node3D
 var rest_yaw := 0.0
 var moving := false   # vrai quand le propriétaire le fait marcher lui-même
+
+
+func _ready() -> void:
+	Lod.add_talker(self)
 
 
 func setup(p_owner, p_player: Node3D, def: Dictionary) -> void:

@@ -96,6 +96,8 @@ var _nina_wait := 0.0
 var _nina_speed := 1.0
 var _nina_away := false
 var _glass: MeshInstance3D
+var _sp_cand: Array = []     # v46 : habitants assez proches pour être testés à chaque image
+var _sp_frame := 0
 
 
 func build(p_world: Node3D, p_player) -> void:
@@ -647,8 +649,21 @@ func _physics_process(delta: float) -> void:
 	mo.update(delta)
 	clock.update()
 	var cam: Vector3 = player.camera.global_position
-	for sp in speakers:
+	_sp_frame -= 1
+	if _sp_frame <= 0:
+		_sp_frame = 10
+		_sp_cand.clear()
+		for s2 in speakers:
+			var n2 = s2["node"]
+			if not is_instance_valid(n2):
+				continue
+			var r: float = float(s2["dist"]) + 8.0
+			if s2["state"] != "closed" or pp.distance_squared_to(n2.global_position) < r * r:
+				_sp_cand.append(s2)
+	for sp in _sp_cand:
 		var node = sp["node"]
+		if not is_instance_valid(node):
+			continue
 		var near: bool = pp.distance_to(node.global_position) < float(sp["dist"]) and absf(pp.y - node.global_position.y) < 2.5
 		if near and sp["state"] == "closed":
 			sp["state"] = "open"

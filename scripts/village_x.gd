@@ -28,6 +28,8 @@ const CLUES := ["c_baker", "c_fisher", "c_house", "c_inn", "c_light", "c_petro"]
 
 var v                      # le village
 var hot: Array = []
+var _cand: Array = []      # v46 : boutons assez proches pour être testés à chaque image
+var _cand_frame := 0
 var barricade: StaticBody3D
 var trail: Node3D
 var piece_b_node: Node3D
@@ -72,8 +74,27 @@ func update() -> void:
 	if v.player == null:
 		return
 	var cam: Vector3 = v.player.camera.global_position
-	for h in hot:
+	# v46 : on ne teste à chaque image que les boutons proches. La liste est refaite
+	# toutes les 10 images (marge de 6 m pour les boutons portés par des persos qui bougent).
+	_cand_frame -= 1
+	if _cand_frame <= 0:
+		_cand_frame = 10
+		_cand.clear()
+		var i := hot.size() - 1
+		while i >= 0:
+			var hh: Dictionary = hot[i]
+			var b = hh["btn"]
+			if not is_instance_valid(b):
+				hot.remove_at(i)
+			else:
+				var r: float = float(hh["dist"]) + 6.0
+				if b.visible or b.global_position.distance_squared_to(cam) < r * r:
+					_cand.append(hh)
+			i -= 1
+	for h in _cand:
 		var bt = h["btn"]
+		if not is_instance_valid(bt):
+			continue
 		var on: bool = bt.global_position.distance_to(cam) < float(h["dist"]) and h["cond"].call()
 		if on != bt.visible:
 			bt.visible = on

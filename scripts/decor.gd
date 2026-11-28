@@ -42,7 +42,8 @@ static func build(world: Node3D, player: Node3D) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var b := Builder.new()
-	var pb := Builder.new()
+	# v46 : palmiers en 4 morceaux (un par quart d'île) pour ne dessiner que ceux qu'on voit
+	var pbs: Array = [Builder.new(), Builder.new(), Builder.new(), Builder.new()]
 	var palms: Array = []
 	var blob_pos: Array = []
 	var blob_size: Array = []
@@ -82,7 +83,8 @@ static func build(world: Node3D, player: Node3D) -> Array:
 		var outward := atan2(z, -x)   # le tronc penche vers la mer
 		var basis := Basis(Vector3.UP, outward + rng.randf_range(-0.6, 0.6)).scaled(Vector3.ONE * s)
 		var base := Vector3(x, h - 0.1, z)
-		pb.add_mesh(palm, Transform3D(basis, base))
+		var quad := (1 if x > 0.0 else 0) + (2 if z > 0.0 else 0)
+		pbs[quad].add_mesh(palm, Transform3D(basis, base))
 		palms.append(base)
 		blob_pos.append(base + Vector3(0, 0.1, 0))
 		blob_size.append(2.8 * s)
@@ -136,8 +138,9 @@ static func build(world: Node3D, player: Node3D) -> Array:
 
 	_welcome_sign(b, world)
 	b.build(world, Toon.vertex_color(), "Decor")
-	if not pb.empty:
-		pb.build(world, Toon.vertex_color(0.035), "Palms")
+	for pb in pbs:
+		if not pb.empty:
+			pb.build(world, Toon.vertex_color(0.035), "Palms")
 	Fx.blobs(world, blob_pos, blob_size)
 	_clouds(world, rng)
 	_duck(world, player)
