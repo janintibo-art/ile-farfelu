@@ -16,6 +16,36 @@ const Characters := preload("res://scripts/characters.gd")
 const Talker := preload("res://scripts/talker.gd")
 const ChoiceBtn := preload("res://scripts/choice_button.gd")
 const Bells := preload("res://scripts/bells.gd")
+const Chibi := preload("res://scripts/chibi.gd")
+
+## v44 : les habitants aidés viennent témoigner à la Dernière Page.
+## [drapeau de la petite histoire, personnage, ce qu'il dit à Basile]
+const WITNESSES := [
+	["lettre_ok", Characters.BRIGITTE, "Quarante ans qu'une lettre attendait au fond d'une boîte. On a eu le droit de l'ouvrir. Laissez-nous ce droit."],
+	["jardin_ok", Characters.EDOUARD, "Je suis une statue, Monsieur. Et même moi, je bouge quand personne ne regarde. Tout le monde change."],
+	["pasm_ok", Characters.PASMAINTENANT, "Trente ans à remettre à demain. Si vous figez l'île, ce sera demain pour toujours. Je connais : c'est triste."],
+	["lac_ok", Characters.ANATOLE, "Mon reflet est revenu parce que j'ai changé ma façon de me regarder. Changer, ça rend des choses, aussi."],
+	["h85_ok", Characters.DEMI, "J'existe à moitié, Monsieur Plume. Et cette moitié-là, personne ne l'avait écrite. Je l'ai fait moi-même."],
+	["banc_ok", Characters.FESSIER, "Quarante ans de concours. Le gagnant était le banc d'un homme qui a fini par changer. Je témoigne."],
+	["voisins_ok", Characters.GAUCHE, "Vingt ans derrière une vitre. Une table nous a suffi. Ne remettez pas de vitre entre les gens et leur histoire."],
+	["chanson_ok", Characters.MELODIE, "Ma chanson est finie. Et j'en ai commencé une autre. Une île figée n'aurait jamais eu de deuxième chanson."],
+	["ghost_ok", Characters.GUSTAVE, "J'ai cru être mort trois ans. Je préfère être vivant et me tromper. C'est plus drôle."],
+	["keys_ok", Characters.SERRURE, "Mes sept clés n'ouvraient rien, jusqu'au jour où quelqu'un a essayé. Laissez les gens essayer."],
+	["rien_gift", Characters.RIEN, "Je vends du rien. Et même le rien, Monsieur, ça se partage mieux que ça ne se garde."],
+	["plank_given", Characters.GERARD, "Ma planche est passée de main en main. Elle n'est à personne, elle sert à tout le monde. Comme votre livre."],
+]
+## Les habitants des chapitres, qui rejoignent la foule pour « Continuer l'histoire »
+const CROWD := [
+	["ch2_done", Characters.ODILE], ["ch2_done", Characters.GASPARD], ["ch3_done", Characters.HORTENSE],
+	["ch3_done", Characters.LEO], ["ch4_done", Characters.TAM], ["ch4_done", Characters.CARILLON],
+	["ch5_done", Characters.MINUIT], ["ch6_done", Characters.JULES], ["ch1_done", Characters.MALO],
+]
+## Les souvenirs qui aident à recoudre les déchirures : [personnage, indice]
+const TEAR_HELPERS := [
+	[Characters.MALO, "Le mardi disparu ? Moi, je me souviens surtout de la lumière. Elle tournait vers la terre, cette nuit-là."],
+	[Characters.ODILE, "Chez nous, on se disputait une seule chose. Longue. En bois. Avec de l'eau dessous."],
+	[Characters.HORTENSE, "À Brumelune, les souvenirs flottaient dans des... petites choses rondes et brillantes. Comment dit-on, déjà ?"],
+]
 
 const Y := 1400.0
 const X0 := -18.0
@@ -86,6 +116,10 @@ var _choice_on := false
 var _hint_n := 0
 var _t := 0.0
 var _floaters: Array = []
+var _helpers: Array = []
+var _helped := {}
+var _crowd: Array = []
+var _wit: Array = []
 
 
 func setup(p_village, p_player) -> void:
@@ -153,6 +187,17 @@ func _line(who: String, text: String) -> void:
 			lina.chibi.say(text, d)
 		"t":
 			Fx.text(v.world, ro(cur()) + Vector3(0, 3.6, -1.5), text, Color(1.0, 0.95, 0.8), 0.6, d)
+		"w0", "w1", "w2", "w3":
+			var wi := int(who.substr(1))
+			if wi < _wit.size():
+				_wit[wi].say(text, d)
+		"crowd":
+			for k in _crowd.size():
+				var c: Chibi = _crowd[k]
+				var cheer: String = ["Bravo !", "À nous !", "On la racontera !", "Merci !", "BOUM !", "Enfin !"][k % 6]
+				_later(k * 0.25, func():
+					c.say(cheer, 2.5)
+					c.pop())
 		_:
 			_pico(text)
 
@@ -334,6 +379,16 @@ func _r1(r: Node3D) -> void:
 			var kk := k
 			var jj := j
 			_hot(0, Vector3(x, 1.0 + j * 0.34, -4.2), syms[j], func(): _stitch(kk, jj), func(): return not _sealed[kk], 1.7)
+	# trois souvenirs d'habitants, chacun près de sa déchirure
+	for k in 3:
+		var hn := Node3D.new()
+		r.add_child(hn)
+		hn.position = Vector3(xs[k] + 1.3, 0.05, -2.6)
+		var ch := Chibi.new()
+		hn.add_child(ch)
+		ch.setup(TEAR_HELPERS[k][0])
+		ch.rotation.y = PI * 0.85
+		_helpers.append(ch)
 	# le facteur, personnage oublié
 	var f := _person("facteur", Characters.FACTEUR_OUBLIE, 0, Vector3(-2.2, 0.05, 2.4), PI * 0.9)
 	_hot(0, Vector3(-2.2, 2.0, 2.4), "Parler au Facteur", func():
@@ -493,6 +548,10 @@ func _finale() -> void:
 		return
 	_final_on = true
 	_choice_on = false
+	for c in _crowd:
+		if is_instance_valid(c):
+			c.get_parent().queue_free()
+	_crowd.clear()
 	bas.global_position = ro(2) + Vector3(1.4, 0.2, -1.8)
 	var small := int(Save.story.get("r_small", 0))
 	var lines := [
@@ -505,6 +564,18 @@ func _finale() -> void:
 		["p", "Et la troisième ?" if small >= 3 else "Je crois qu'il y a une troisième voie, mais elle semble fermée pour l'instant."],
 	]
 	if small >= 3:
+		_spawn_witnesses()
+		if not _wit.is_empty():
+			lines.append(["e", "Attendez. Il y a du monde derrière nous. Des gens qui ont quelque chose à dire."])
+			var chosen: Array = Save.story.get("r_chosen", [])
+			var wi := 0
+			for w in WITNESSES:
+				if wi >= 4:
+					break
+				if chosen.has(w[0]):
+					lines.append(["w%d" % wi, w[2]])
+					wi += 1
+			lines.append(["b", "Je... je ne savais pas que vous étiez tous là. Dans mon livre."])
 		lines.append(["b", "La troisième : vous avez gardé des histoires qui n'appartiennent à personne... et à tout le monde. Donner le Registre à ceux qui y vivent. Ils le raconteront mal, mais ils le raconteront."])
 	else:
 		lines.append(["b", "La troisième n'existe que si vous avez gardé assez de petites histoires, celles d'habitants. Vous pouvez retourner sur l'île, aider quelqu'un, revenir choisir autrement."])
@@ -512,6 +583,53 @@ func _finale() -> void:
 		_choice_on = true
 		if int(Save.story.get("r_small", 0)) < 3:
 			_pico("Pour la troisième voie : trois petites histoires, minimum. Je ne dis pas ça pour te presser. Si, un peu."))
+
+
+func _spawn_witnesses() -> void:
+	for c in _wit:
+		if is_instance_valid(c):
+			c.get_parent().queue_free()
+	_wit.clear()
+	var chosen: Array = Save.story.get("r_chosen", [])
+	for w in WITNESSES:
+		if _wit.size() >= 4:
+			break
+		if not chosen.has(w[0]):
+			continue
+		var i := _wit.size()
+		var n := Node3D.new()
+		get_child(2).add_child(n)
+		n.position = Vector3(-3.0 + i * 2.0, 0.05, 3.6)
+		var ch := Chibi.new()
+		n.add_child(ch)
+		ch.setup(w[1])
+		ch.rotation.y = 0.0
+		Fx.puff(v.world, n.global_position + Vector3(0, 0.8, 0), Color(1.0, 0.97, 0.85))
+		_wit.append(ch)
+
+
+func _spawn_crowd() -> void:
+	for c in _crowd:
+		if is_instance_valid(c):
+			c.get_parent().queue_free()
+	_crowd.clear()
+	var i := 0
+	for e in CROWD:
+		if not _s(e[0]):
+			continue
+		var n := Node3D.new()
+		get_child(2).add_child(n)
+		var a := -0.9 + i * 0.22
+		n.position = Vector3(sin(a) * 5.6, 0.05, 4.2 - cos(a) * 0.9)
+		var ch := Chibi.new()
+		n.add_child(ch)
+		ch.setup(e[1])
+		ch.rotation.y = 0.0
+		Fx.puff(v.world, n.global_position + Vector3(0, 0.8, 0), Color(1.0, 0.95, 0.8))
+		_crowd.append(ch)
+		i += 1
+	for c in _wit:
+		_crowd.append(c)
 
 
 func _ending(kind: String) -> void:
@@ -540,6 +658,7 @@ func _ending(kind: String) -> void:
 		_:
 			lines = [
 				["b", "Alors donnons-le. Tout entier. Aux gens qui y vivent."],
+				["crowd", ""],
 				["t", "Les sept histoires choisies s'envolent de la page, une à une, vers ceux qui les racontent."],
 				["l", "Papa, regarde... j'ai dessiné autre chose. Un phare, oui. Mais il regarde les bateaux."],
 				["b", "C'est... c'est nouveau. Tu ne l'as jamais dit comme ça."],
@@ -548,6 +667,8 @@ func _ending(kind: String) -> void:
 				["b", "Préserver quelqu'un, ce n'est pas empêcher le monde d'avancer. J'aurais dû le comprendre il y a vingt-sept ans."],
 				["t", "FIN : « Continuer l'histoire ». L'île appartient à ceux qui y vivent."],
 			]
+	if kind == "continuer":
+		_spawn_crowd()
 	_seq(lines, func(): _end_chapter(kind))
 
 
@@ -677,6 +798,14 @@ func _physics_process(delta: float) -> void:
 	if busy:
 		return
 	var pp: Vector3 = player.global_position
+	if cur() == 0:
+		for k in _helpers.size():
+			if _helped.has(k) or _sealed[k]:
+				continue
+			var hc: Chibi = _helpers[k]
+			if pp.distance_to(hc.global_position) < 3.0:
+				_helped[k] = true
+				hc.say(TEAR_HELPERS[k][1], 6.0)
 	if pp.y < Y - 6.0:
 		player.global_position = ro(clampi(solved(), 0, 2)) + Vector3(-6.0, 0.2, 0)
 		return

@@ -342,3 +342,9 @@ Zone facultative, dès la fin du chapitre 1 : demander à Éléonore « Allons v
   - **Continuer l'histoire** : les sept histoires gardées pendent à la guirlande, et un **Registre public** attend sur un lutrin : chacun peut y écrire une ligne.
 - Si on retourne dans le Registre pour une autre fin, la place change aussi.
 - Nouveau fichier : monde.gd. Modifiés : village.gd, journal.gd.
+
+## v44 — Les habitants dans le Grand Registre
+- **Les Déchirures** : trois souvenirs d'habitants (Malo, Odile, Hortense) attendent près des déchirures et donnent un indice quand on s'approche.
+- **La Dernière Page** : si tu as gardé au moins trois petites histoires, les habitants que tu as aidés apparaissent derrière toi et viennent témoigner devant Basile (jusqu'à quatre : Brigitte, Édouard, Pasmaintenant, Anatole, Madame Demi, Monsieur Fessier, Gauche, Mélodie, Gustave, Madame Serrure, le Marchand de Rien, Gérard).
+- **Continuer l'histoire** : tous les habitants des chapitres rejoignent la foule et applaudissent quand Basile donne le Registre.
+- Modifiés : registre.gd.
